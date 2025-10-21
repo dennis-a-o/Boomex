@@ -1,15 +1,21 @@
 package com.example.boomex.core.domain.model
 
 data class Song(
-	val id: Int,
+	val id: Long,
 	val title: String,
 	val artist: String,
+	val artistId: Long,
 	val album: String,
-	val albumId: String?,
+	val albumId: Long,
 	val duration: Long,
-	val data: String,
-	val createdAt: Long,
-	val modifiedAt: Long,
+	val uri: String,
+	val bitrate: Long,
+	val year: Long,
+	val size: Long,
+	val fileName: String,
+	val lastModified: Long,
+	val createdAt: Long = System.currentTimeMillis(),
+	val modifiedAt: Long = System.currentTimeMillis(),
 	val isFavorite: Boolean = false,
 	val playCount: Long = 0,
 	val playedAt: Long = 0

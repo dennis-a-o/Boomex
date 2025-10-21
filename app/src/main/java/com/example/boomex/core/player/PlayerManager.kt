@@ -211,7 +211,7 @@ class PlayerManager @Inject constructor(
 
 	fun prepare(song: Song){
 		val mediaItem = MediaItem.Builder()
-			.setUri(song.data)
+			.setUri(song.uri)
 			.setMediaId(song.id.toString())
 			.setMediaMetadata(
 				MediaMetadata.Builder()
