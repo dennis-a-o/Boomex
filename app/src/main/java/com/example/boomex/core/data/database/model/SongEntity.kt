@@ -1,0 +1,45 @@
+package com.example.boomex.core.data.database.model
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "songs")
+data class SongEntity(
+	@PrimaryKey
+	val id: Long,
+	@ColumnInfo(name = "title")
+	val title: String,
+	@ColumnInfo(name = "artist")
+	val artist: String,
+	@ColumnInfo(name = "artistId")
+	val artistId: Long,
+	@ColumnInfo(name = "album")
+	val album: String,
+	@ColumnInfo(name = "albumId")
+	val albumId: Long,
+	@ColumnInfo(name = "duration")
+	val duration: Long,
+	@ColumnInfo(name = "uri")
+	val uri: String,
+	@ColumnInfo(name = "bitrate")
+	val bitrate: Long,
+	@ColumnInfo(name = "year")
+	val year: Long,
+	@ColumnInfo(name = "size")
+	val size: Long,
+	@ColumnInfo(name = "fileName")
+	val fileName: String,
+	@ColumnInfo(name = "lastModified")
+	val lastModified: Long,
+	@ColumnInfo(name = "createdAt")
+	val createdAt: Long,
+	@ColumnInfo(name = "modifiedAt")
+	val modifiedAt: Long,
+	@ColumnInfo(name = "isFavorite")
+	val isFavorite: Boolean,
+	@ColumnInfo(name = "playCount")
+	val playCount: Long = 0,
+	@ColumnInfo(name = "playedAt")
+	val playedAt: Long = 0
+)
