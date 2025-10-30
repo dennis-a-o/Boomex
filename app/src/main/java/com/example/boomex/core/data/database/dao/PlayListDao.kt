@@ -14,17 +14,23 @@ interface PlayListDao {
 	@Query("""
 		SELECT
 		 	playList.id,
-			playList.name,
-			COUNT(playListSong.id) AS songCount
+			playList.name AS name,
+			songs.uri AS coverUri,
+			COUNT(playListSong.id) AS songCount,
+			playList.createdAt
 		FROM playList
 		LEFT JOIN playListSong ON playList.id = playListSong.playListId
+		LEFT JOIN songs ON playListSong.songId = songs.id
 		GROUP BY playList.id
 		ORDER BY playList.id
 	""")
 	fun getAllPlayList(): Flow<List<PlayListEntity>>
 
+	@Query("SELECT * FROM playList WHERE name = :name")
+	suspend fun getPlayListByName(name:String): PlayListEntity?
+
 	@Insert(onConflict = OnConflictStrategy.REPLACE)
-	suspend fun createPlayList(playList: PlayListEntity)
+	suspend fun createPlayList(vararg playList: PlayListEntity): LongArray
 
 	@Update
 	suspend fun updatePlayList(playList: PlayListEntity)
@@ -32,6 +38,6 @@ interface PlayListDao {
 	@Delete
 	suspend fun deletePlayList(playList: PlayListEntity)
 
-	@Delete
-	suspend fun deletePlayLists(playlists:List<PlayListEntity>)
+	@Query("DELETE FROM playList WHERE id IN (:playListIds)")
+	suspend fun deletePlayLists(playListIds: List<Long>)
 }

@@ -1,4 +1,4 @@
-package com.example.boomex.core.data.database.di
+package com.example.boomex.di
 
 import android.content.Context
 import androidx.room.Room

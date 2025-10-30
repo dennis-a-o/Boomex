@@ -1,10 +1,11 @@
 package com.example.boomex.core.data.database.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.RawQuery
+import androidx.room.RoomRawQuery
 import com.example.boomex.core.data.database.model.SongEntity
 import com.example.boomex.core.domain.model.Album
 import com.example.boomex.core.domain.model.Artist
@@ -12,14 +13,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SongDao {
-	@Query("""
-		SELECT * FROM songs 
-		ORDER BY :sortField :sortOrder
-	""")
-	fun getAllSongs(
-		sortField:String = "title",
-		sortOrder:String = "ASC"
-	): Flow<List<SongEntity>>
+	@RawQuery(observedEntities = [SongEntity::class])
+	fun getAllSongs(query: RoomRawQuery): Flow<List<SongEntity>>
 
 	@Query("""
 		SELECT * FROM songs 
@@ -29,21 +24,8 @@ interface SongDao {
 	""")
 	fun searchSongs(query: String): Flow<List<SongEntity>>
 
-	@Query("""
-		SELECT 
-			albumId AS id, 
-			album AS name, 
-			uri AS coverUri,
-			artist,
-			COUNT(*) AS songCount
-		FROM songs 
-		GROUP BY albumId
-		ORDER BY :sortField :sortOrder
-	""")
-	fun getAllAlbums(
-		sortField:String = "album",
-		sortOrder:String = "ASC"
-	): Flow<List<Album>>
+	@RawQuery
+	fun getAllAlbums(query: RoomRawQuery): List<Album>
 
 	@Query("""
 		SELECT 
@@ -54,10 +36,13 @@ interface SongDao {
 			COUNT(*) AS songCount
 		FROM songs 
 		WHERE album LIKE '%' || :query || '%'
-		GROUP BY albumId
+		GROUP BY album
 		ORDER BY album
 	""")
 	fun searchAlbums(query: String): Flow<List<Album>>
+
+	@RawQuery
+	fun getAllArtist(query: RoomRawQuery):List<Artist>
 
 	@Query("""
 		SELECT
@@ -66,29 +51,58 @@ interface SongDao {
 			uri AS coverUri,
 			COUNT(*) AS songCount
 		FROM songs
+		WHERE artist LIKE '%' || :query || '%'
 		GROUP BY artist
+		ORDER BY artist
 	""")
-	fun getAllArtist():Flow<List<Artist>>
+	fun searchArtist(query: String):Flow<List<Artist>>
+
+	@Query("""
+		SELECT 
+			albumId AS id, 
+			album AS name, 
+			uri AS coverUri,
+			artist,
+			COUNT(*) AS songCount
+		FROM songs 
+		WHERE albumId = :albumId
+		GROUP BY albumId
+		LIMIT 1
+	""")
+	suspend fun getAlbum(albumId: Long): Album?
 
 	@Query("""
 		SELECT
 			artistId AS id, 
 			artist AS name, 
-			uri AS coverUri
+			uri AS coverUri,
+			COUNT(*) AS songCount
 		FROM songs
-		WHERE artist LIKE '%' || :query || '%'
+		WHERE artistId = :artistId
 		GROUP BY artist
+		LIMIT 1
 	""")
-	fun searchArtist(query: String):Flow<List<Artist>>
+	suspend fun getArtist(artistId: Long): Artist?
+
+	@Query("""
+		SELECT * FROM songs
+		WHERE artistId = :artistId
+		ORDER BY title ASC
+	""")
+	fun getSongsByArtistId(artistId: Long):Flow<List<SongEntity>>
+
+	@Query("""
+		SELECT * FROM songs
+		WHERE albumId = :albumId
+		ORDER BY title ASC
+	""")
+	fun getSongsByAlbumId(albumId: Long):Flow<List<SongEntity>>
 
 	@Insert(onConflict = OnConflictStrategy.REPLACE)
 	suspend fun insertSongs(songs: List<SongEntity>)
 
-	@Delete
-	suspend fun deleteSong(song: SongEntity)
-
-	@Delete
-	suspend fun deleteSongs(songs: List<SongEntity>)
+	@Query("DELETE FROM songs WHERE id IN (:songIds)")
+	suspend fun deleteSongs(songIds: List<Long>)
 
 	@Query("DELETE FROM songs WHERE id NOT IN (:songsIds)")
 	suspend fun deleteSongsNotInList(songsIds: List<Long>): Int

@@ -70,7 +70,7 @@ configurations.all {
 }
 
 dependencies {
-
+	//implementation(libs.androidx.core)
 	implementation(libs.androidx.core.ktx)
 	implementation(libs.androidx.lifecycle.runtime.ktx)
 	implementation(libs.androidx.activity.compose)
@@ -92,11 +92,12 @@ dependencies {
 
 	implementation(libs.androidx.core.splashscreen)
 
-	implementation(libs.androidx.room.compiler)
+	ksp(libs.androidx.room.compiler)
 	implementation(libs.androidx.room.ktx)
 	implementation(libs.androidx.room.paging)
 	implementation(libs.androidx.room.runtime)
 	implementation(libs.androidx.room.testing)
+	implementation(libs.androidx.junit.ktx)
 
 	ksp(libs.hilt.compiler)
 
@@ -125,12 +126,18 @@ dependencies {
 
 	implementation(libs.androidx.documentfile)
 	implementation(libs.androidx.palette)
-
+	implementation(libs.androidx.test.core)
 	testImplementation(libs.junit)
 	androidTestImplementation(libs.androidx.junit)
 	androidTestImplementation(libs.androidx.espresso.core)
 	androidTestImplementation(platform(libs.androidx.compose.bom))
 	androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+	androidTestImplementation (libs.androidx.test.core)
+	androidTestImplementation (libs.androidx.test.core.ktx)
+	androidTestImplementation (libs.androidx.test.runner)
+	androidTestImplementation (libs.androidx.test.rules)
 	debugImplementation(libs.androidx.compose.ui.tooling)
 	debugImplementation(libs.androidx.compose.ui.test.manifest)
+	testImplementation(kotlin("test"))
+	//kspAndroidTest(libs.hilt.compiler)
 }

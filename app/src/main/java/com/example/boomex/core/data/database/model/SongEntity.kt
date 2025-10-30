@@ -23,21 +23,21 @@ data class SongEntity(
 	@ColumnInfo(name = "uri")
 	val uri: String,
 	@ColumnInfo(name = "bitrate")
-	val bitrate: Long,
+	val bitrate: Long = 0,
 	@ColumnInfo(name = "year")
-	val year: Long,
+	val year: Long = 0,
 	@ColumnInfo(name = "size")
-	val size: Long,
+	val size: Long = 0,
 	@ColumnInfo(name = "fileName")
-	val fileName: String,
+	val fileName: String = "",
 	@ColumnInfo(name = "lastModified")
-	val lastModified: Long,
+	val lastModified: Long = 0,
 	@ColumnInfo(name = "createdAt")
-	val createdAt: Long,
+	val createdAt: Long = 0,
 	@ColumnInfo(name = "modifiedAt")
-	val modifiedAt: Long,
+	val modifiedAt: Long = 0,
 	@ColumnInfo(name = "isFavorite")
-	val isFavorite: Boolean,
+	val isFavorite: Boolean = false,
 	@ColumnInfo(name = "playCount")
 	val playCount: Long = 0,
 	@ColumnInfo(name = "playedAt")

@@ -1,4 +1,4 @@
-package com.example.boomex.core.data.database.di
+package com.example.boomex.di
 
 import com.example.boomex.core.data.database.BoomexDatabase
 import com.example.boomex.core.data.database.dao.PlayListDao

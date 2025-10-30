@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.example.boomex.core.data.database.model.PlayListEntity
 import com.example.boomex.core.data.database.model.PlayListSongEntity
 import com.example.boomex.core.data.database.model.SongEntity
 import kotlinx.coroutines.flow.Flow
@@ -22,15 +23,21 @@ interface PlayListSongDao {
 	""")
 	fun getPlayListSongs(playListId: Long): Flow<List<SongEntity>>
 
-	@Insert(onConflict = OnConflictStrategy.REPLACE)
-	suspend fun createPlayListSong(playListSongEntity: PlayListSongEntity)
+	@Query("SELECT * FROM playListSong")
+	fun getAllPlayListSong(): Flow<List<PlayListSongEntity>>
 
 	@Insert(onConflict = OnConflictStrategy.REPLACE)
-	suspend fun insertPlayListSongs(playListSongEntities: List<PlayListSongEntity>)
+	suspend fun createPlayListSong(playListSongEntity: PlayListSongEntity): Long
 
-	@Query("DELETE FROM playListSong WHERE songId = :songId")
-	suspend fun deletePlayListSongBySongId(songId: Long)
+	@Insert(onConflict = OnConflictStrategy.REPLACE)
+	suspend fun insertPlayListSongs(playListSongEntities: List<PlayListSongEntity>): LongArray
 
-	@Query("DELETE FROM playListSong WHERE playListId = :playListId")
-	suspend fun deleteAllPlayListSongByPlayListId(playListId: Long)
+	@Query("SELECT * FROM playListSong WHERE playListId = :playListId AND songId = :songId")
+	fun getPlayListSongByPlayListIdAndSongId(playListId: Long,songId: Long): Flow<PlayListSongEntity?>
+
+	@Query("DELETE FROM playListSong WHERE songId In (:songIds)")
+	suspend fun deletePlayListSongBySongIds(songIds: List<Long>)
+
+	@Query("DELETE FROM playListSong WHERE playListId IN (:playListIds)")
+	suspend fun deleteAllPlayListSongByPlayListIds(playListIds: List<Long>)
 }

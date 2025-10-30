@@ -9,6 +9,7 @@ fun PlayListEntity.toPlayList(): PlayList{
 	return PlayList(
 		id = id,
 		name = name,
+		coverUri = coverUri ?: "",
 		songCount = songCount,
 		createdAt = createdAt
 	)
@@ -25,6 +26,14 @@ fun PlayList.toPlayListEntity(): PlayListEntity{
 
 fun PlayListSong.toPlayListSongEntity(): PlayListSongEntity{
 	return PlayListSongEntity(
+		id = id,
+		playListId = playListId,
+		songId = songId
+	)
+}
+
+fun PlayListSongEntity.toPlayListSong(): PlayListSong{
+	return PlayListSong(
 		id = id,
 		playListId = playListId,
 		songId = songId
