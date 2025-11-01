@@ -1,4 +1,4 @@
-package com.example.boomex.core.data
+package com.example.boomex.core.data.mediastore
 
 import android.content.Context
 import android.provider.MediaStore
@@ -6,13 +6,15 @@ import com.example.boomex.core.domain.model.Song
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class MusicFileSource @Inject constructor(
 	private val context: Context
 ) {
 
 	suspend fun scanMusic(): List<Song>{
-		return withContext(Dispatchers.IO){
+		return withContext(Dispatchers.IO) {
 			val songs = mutableListOf<Song>()
 
 			var projection = arrayOf(
@@ -51,10 +53,12 @@ class MusicFileSource @Inject constructor(
 				val bitrateColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.BITRATE)
 				val yearColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR)
 				val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
-				val dateModifiedColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
-				val displayNameColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME)
+				val dateModifiedColumn =
+					cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
+				val displayNameColumn =
+					cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME)
 
-				while (cursor.moveToNext()){
+				while (cursor.moveToNext()) {
 					val id = cursor.getLong(idColumn)
 					val title = cursor.getString(titleColumn)
 					val artist = cursor.getString(artistColumn)
@@ -69,7 +73,7 @@ class MusicFileSource @Inject constructor(
 					val dateModified = cursor.getLong(dateModifiedColumn)
 					val fileName = cursor.getString(displayNameColumn)
 
-					if (duration > 0){
+					if (duration > 0) {
 						songs.add(
 							Song(
 								id = id,

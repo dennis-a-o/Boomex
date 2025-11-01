@@ -16,6 +16,12 @@ interface SongDao {
 	@RawQuery(observedEntities = [SongEntity::class])
 	fun getAllSongs(query: RoomRawQuery): Flow<List<SongEntity>>
 
+	@Query("SELECT * FROM songs WHERE id IN (:ids)")
+	suspend fun getAllSongsInIds(ids: List<Long>): List<SongEntity>
+
+	@Query("SELECT * FROM songs WHERE id = :songId")
+	suspend fun getSong(songId: Long): SongEntity?
+
 	@Query("""
 		SELECT * FROM songs 
 		WHERE title 

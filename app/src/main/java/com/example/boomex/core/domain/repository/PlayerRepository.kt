@@ -15,6 +15,7 @@ interface PlayerRepository {
 	fun seekTo(position: Long)
 	fun addToQueue(song: Song)
 	fun setPlayListSongs(songs:List<Song>,startPosition: Int)
+	fun clearPlayListQueue()
 	fun stopPlayer()
 	fun nowPlayingSongs(): Flow<List<Song>>
 	fun currentPosition(): Flow<Long>

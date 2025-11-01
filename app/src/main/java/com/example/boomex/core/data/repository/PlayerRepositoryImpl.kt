@@ -50,6 +50,10 @@ class PlayerRepositoryImpl @Inject constructor(
 		playerManager.setNowPlayingSongs(songs, startPosition)
 	}
 
+	override fun clearPlayListQueue() {
+		playerManager.clearPlayListQueue()
+	}
+
 	override fun stopPlayer() {
 		playerManager.finish()
 	}

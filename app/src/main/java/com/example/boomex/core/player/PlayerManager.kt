@@ -15,23 +15,38 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.example.boomex.core.data.database.dao.SongDao
+import com.example.boomex.core.data.datastore.PlayerPreferencesDataSource
+import com.example.boomex.core.data.mappers.toSong
+import com.example.boomex.core.domain.model.PlaybackState
 import com.example.boomex.core.domain.model.RepeatMode
 import com.example.boomex.core.domain.model.Song
+import com.example.boomex.core.domain.repository.MusicRepository
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Runnable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class PlayerManager @Inject constructor(
-	@ApplicationContext private val context: Context
+	@ApplicationContext private val context: Context,
+	private val playerPreferences: PlayerPreferencesDataSource,
+	private val songDao: SongDao
 ) {
 	private lateinit var controllerFuture: ListenableFuture<MediaController>
 	private lateinit var controller: MediaController
+
+	private val job = SupervisorJob()
+	private val playerManagerScope = CoroutineScope(Dispatchers.IO + job)
 
 	private var previousPlayerState = Player.STATE_IDLE
 	private var isPlayerStateEndedHandled = false
@@ -61,6 +76,7 @@ class PlayerManager @Inject constructor(
 				if (controllerFuture.isDone) {
 					controller = controllerFuture.get()
 					initController()
+					restorePlaybackState()
 				}
 			},
 			 MoreExecutors.directExecutor()
@@ -144,6 +160,26 @@ class PlayerManager @Inject constructor(
 				handler.postDelayed(this,1_000)
 			}
 		})
+	}
+
+	private fun restorePlaybackState(){
+		playerManagerScope.launch {
+			val playbackState = playerPreferences.getPlaybackState()
+
+			_repeatMode.value = playbackState.repeat
+			_shuffle.value = playbackState.shuffle
+			_currentSong.value = songDao.getSong(playbackState.songId)?.toSong()
+
+			_currentSong.value?.let {
+				prepare(it)
+				controller.seekTo(playbackState.position)
+			}
+
+			_nowPlayingSongs.value = songDao
+				.getAllSongsInIds(playbackState.nowPlayingSongIds)
+				.map { it.toSong() }
+				.toMutableList()
+		}
 	}
 
 	fun pause(){
@@ -282,10 +318,27 @@ class PlayerManager @Inject constructor(
 		controller.prepare()
 	}
 
+	fun clearPlayListQueue(){
+		_nowPlayingSongs.value = mutableListOf<Song>()
+	}
+
 	fun finish(){
 		controllerFuture?.let {
 			MediaController.releaseFuture(it)
 		}
-		//TODO save to persistence storage player state and queue songs
+
+		playerManagerScope.launch {
+			playerPreferences.savePlaybackState(
+				PlaybackState(
+					songId = _currentSong.value?.id ?: -1L,
+					position = _currentPosition.value,
+					shuffle = _shuffle.value,
+					repeat = _repeatMode.value,
+					nowPlayingSongIds = _nowPlayingSongs.value.map { it.id }
+				)
+			)
+		}
+
+		job.cancel()
 	}
 }
