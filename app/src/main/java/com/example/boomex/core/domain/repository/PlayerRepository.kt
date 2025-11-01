@@ -1,4 +1,26 @@
 package com.example.boomex.core.domain.repository
 
+import android.graphics.Bitmap
+import com.example.boomex.core.domain.model.RepeatMode
+import com.example.boomex.core.domain.model.Song
+import kotlinx.coroutines.flow.Flow
+
 interface PlayerRepository {
+	fun startPlayer()
+	fun playPause()
+	fun next()
+	fun previous()
+	fun shuffle()
+	fun repeat()
+	fun seekTo(position: Long)
+	fun addToQueue(song: Song)
+	fun setPlayListSongs(songs:List<Song>,startPosition: Int)
+	fun stopPlayer()
+	fun nowPlayingSongs(): Flow<List<Song>>
+	fun currentPosition(): Flow<Long>
+	fun currentSong(): Flow<Song?>
+	fun repeatMode(): Flow<RepeatMode>
+	fun isPlaying(): Flow<Boolean>
+	fun isShuffle(): Flow<Boolean>
+	fun currentSongBitMap(): Flow<Bitmap?>
 }

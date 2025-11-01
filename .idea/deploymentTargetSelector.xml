@@ -11,6 +11,9 @@
       <SelectionState runConfigName="BoomexDatabasePlayListDaoTest">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
+      <SelectionState runConfigName="BoomexDatabasePlayListSongDaoTest">
+        <option name="selectionMode" value="DROPDOWN" />
+      </SelectionState>
     </selectionStates>
   </component>
 </project>

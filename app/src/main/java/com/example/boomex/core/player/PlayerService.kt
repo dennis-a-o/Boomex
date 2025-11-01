@@ -3,7 +3,6 @@ package com.example.boomex.core.player
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -186,7 +185,6 @@ class PlayerService: MediaSessionService() {
 			startIndex: Int,
 			startPositionMs: Long
 		): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
-			Log.d("PlayerService","onSetMediaItems() $mediaItems")
 			return super.onSetMediaItems(
 				mediaSession,
 				controller,

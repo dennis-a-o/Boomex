@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
 					}
 
 				}
-				val songArtData = pm.artData.collectAsState()
+				val songArtData = pm.currentSongBitmap.collectAsState()
 
 				Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
 					Column(modifier = Modifier.padding(innerPadding)) {
@@ -78,11 +78,7 @@ class MainActivity : ComponentActivity() {
 						)
 						songArtData.value?.let { b->
 							Image(
-								bitmap = BitmapFactory.decodeByteArray(
-									b,
-									0,
-									b.size
-								).asImageBitmap(),
+								bitmap = b.asImageBitmap(),
 								contentDescription = null,
 								modifier = Modifier
 									.height(100.dp)

@@ -1,8 +1,9 @@
 package com.example.boomex.core.player
 
-import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -10,13 +11,11 @@ import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
-import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
-import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.example.boomex.core.domain.model.RepeatMode
 import com.example.boomex.core.domain.model.Song
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
@@ -24,7 +23,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.net.URI
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -35,22 +33,24 @@ class PlayerManager @Inject constructor(
 	private lateinit var controllerFuture: ListenableFuture<MediaController>
 	private lateinit var controller: MediaController
 
-	private val queueSongs = mutableListOf<Song>()
+	private var previousPlayerState = Player.STATE_IDLE
+	private var isPlayerStateEndedHandled = false
 
-	private val _playListQueue = MutableStateFlow(listOf<Song>())
+	private val _nowPlayingSongs = MutableStateFlow(mutableListOf<Song>())
 	private val _currentPosition = MutableStateFlow(0L)
 	private val _currentSong = MutableStateFlow<Song?>(null)
 	private val _isPlaying = MutableStateFlow(false)
-	private val _repeatAll = MutableStateFlow(false)
-	private val _repeatCurrent = MutableStateFlow(false)
+	private val _repeatMode = MutableStateFlow(RepeatMode.OFF)
 	private val _shuffle = MutableStateFlow(false)
-	private val _artData = MutableStateFlow<ByteArray?>(null)
+	private val _currentSongBitmap = MutableStateFlow<Bitmap?>(null)
 
-	val playListQueue = _playListQueue.asStateFlow()
+	val nowPlayingSongs = _nowPlayingSongs.asStateFlow()
 	val currentPosition = _currentPosition.asStateFlow()
 	val currentSong = _currentSong.asStateFlow()
+	val repeatMode = _repeatMode.asStateFlow()
 	val isPlaying = _isPlaying.asStateFlow()
-	val artData = _artData.asStateFlow()
+	val shuffle = _shuffle.asStateFlow()
+	val currentSongBitmap= _currentSongBitmap.asStateFlow()
 
 	@OptIn(UnstableApi::class)
 	fun start(){
@@ -72,7 +72,11 @@ class PlayerManager @Inject constructor(
 			override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
 				val artData = mediaMetadata.artworkData
 				artData?.let {
-					_artData.value = artData
+				_currentSongBitmap.value = BitmapFactory.decodeByteArray(
+						it,
+						0,
+						it.size
+					)
 				}
 			}
 
@@ -87,7 +91,6 @@ class PlayerManager @Inject constructor(
 					}
 				}
 			}
-
 
 			override fun onPositionDiscontinuity(
 				oldPosition: Player.PositionInfo,
@@ -109,17 +112,29 @@ class PlayerManager @Inject constructor(
 					Player.STATE_BUFFERING -> {}
 
 					Player.STATE_ENDED -> {
-						// change nextSong
+						if(!isPlayerStateEndedHandled) {
+							Log.d(
+								"PlayerManager",
+								"ON_PLAYBACK_STATE_CHANGED_ENDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+							)
+							isPlayerStateEndedHandled = true
+						}
 					}
 
 					Player.STATE_IDLE -> {}
 
 					Player.STATE_READY -> {
+						previousPlayerState = playbackState
 						_isPlaying.value = controller.playWhenReady
 					}
 				}
-			}
 
+				previousPlayerState = playbackState
+
+				if (playbackState == Player.STATE_READY){
+					isPlayerStateEndedHandled = false
+				}
+			}
 		})
 
 		val handler = Handler(Looper.getMainLooper())
@@ -137,10 +152,10 @@ class PlayerManager @Inject constructor(
 	}
 
 	fun play(){
-		//if(currentSong.value != null) {
+		if(currentSong.value != null) {
 			controller.play()
 			_isPlaying.value = true
-		//}
+		}
 	}
 
 	fun playPause(){
@@ -155,16 +170,22 @@ class PlayerManager @Inject constructor(
 		controller.seekTo(position)
 	}
 
-	fun setPlayListQueue(songs:List<Song>, startPosition: Int = 0){
-
-	}
-
-	fun setSongs(songs: List<Song>){
-
-	}
-
-	fun updatePlayList(){
-
+	fun setNowPlayingSongs(
+		songs: List<Song>,
+		startPosition: Int = -1
+	){
+		if (startPosition >= 0){
+			_currentSong.value = songs[startPosition]
+			_currentSong.value?.let {
+				prepare(it)
+				play()
+			}
+		}
+		_nowPlayingSongs.value = if (_shuffle.value){
+			songs.shuffled().toMutableList()
+		} else {
+			songs.toMutableList()
+		}
 	}
 
 	fun test(uris: List<Uri>){
@@ -175,38 +196,73 @@ class PlayerManager @Inject constructor(
 		controller.setMediaItems(mis)
 		controller.repeatMode = Player.REPEAT_MODE_OFF
 		controller.prepare()
-		controller.play()
+	}
+
+	fun repeat(){
+		val newRepeatMode = when(_repeatMode.value) {
+			RepeatMode.OFF -> RepeatMode.ONE
+			RepeatMode.ONE -> RepeatMode.ALL
+			RepeatMode.ALL -> RepeatMode.OFF
+		}
+		_repeatMode.value = newRepeatMode
+	}
+
+	fun shuffle(){
+		if(_shuffle.value){
+			_shuffle.value = false
+			_nowPlayingSongs.value.sortBy { it.title }
+		}else{
+			_shuffle.value = true
+			_nowPlayingSongs.value = _nowPlayingSongs.value.shuffled().toMutableList()
+		}
 	}
 
 	fun nextSong(){
-		controller.seekTo(100_000L)
-		/*if(_repeatCurrent.value){
-			currentSong.value?.let { prepare(it) }
-		}else {
-			if (queueSongs.isNotEmpty()){
-			    val song = queueSongs.first()
-				_currentSong.value = song
-				queueSongs.remove(song)
-				prepare(song)
-				play()
-		    }else {
-				if (_playListQueue.value.isNotEmpty()) {
-
+		when(_repeatMode.value) {
+			RepeatMode.OFF -> {
+				val nextSongIndex = (_nowPlayingSongs.value.indexOf(_currentSong.value) + 1)
+				if (nextSongIndex < _nowPlayingSongs.value.size) {
+					_currentSong.value = _nowPlayingSongs.value[nextSongIndex]
+					_currentSong.value?.let {
+						prepare(it)
+						play()
+					}
 				}
 			}
-		}*/
+			RepeatMode.ONE -> {
+				_currentSong.value?.let {
+					prepare(it)
+					play()
+				}
+			}
+			RepeatMode.ALL -> {
+				val nextSongIndex = (_nowPlayingSongs.value.indexOf(_currentSong.value) + 1) % _nowPlayingSongs.value.size
+				_currentSong.value = _nowPlayingSongs.value.get(nextSongIndex)
+				_currentSong.value?.let {
+					prepare(it)
+					play()
+				}
+			}
+		}
 	}
 
 	fun previousSong(){
-		controller.seekToPrevious()
+		val previousSongIndex = (_nowPlayingSongs.value.indexOf(_currentSong.value) + 1) % _nowPlayingSongs.value.size
+		_currentSong.value = _nowPlayingSongs.value[previousSongIndex]
+		_currentSong.value?.let {
+			prepare(it)
+			play()
+		}
 	}
 
-	fun addToPlayQueue(song: Song,front: Boolean = true){
+	fun addToQueue(song: Song){
+		val currentSongIndex = _nowPlayingSongs.value.indexOf(_currentSong.value)
+		val addIndex = (currentSongIndex + 1) % _nowPlayingSongs.value.size
 
-	}
-
-	fun addToPlayQueue(songs: List<Song>){
-
+		_nowPlayingSongs.value.add(
+			addIndex,
+			song
+		)
 	}
 
 	fun prepare(song: Song){
@@ -230,5 +286,6 @@ class PlayerManager @Inject constructor(
 		controllerFuture?.let {
 			MediaController.releaseFuture(it)
 		}
+		//TODO save to persistence storage player state and queue songs
 	}
 }
