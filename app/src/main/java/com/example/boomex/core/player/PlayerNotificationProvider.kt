@@ -9,7 +9,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerNotificationManager
 import com.example.boomex.R
-import com.example.boomex.app.presentation.MainActivity
+import com.example.boomex.app.MainActivity
 
 @UnstableApi
 class PlayerNotificationProvider(

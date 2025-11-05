@@ -1,0 +1,36 @@
+package com.example.boomex.app.navigation
+
+import kotlinx.serialization.Serializable
+
+sealed interface Route {
+	@Serializable
+	data object Songs: Route
+
+	@Serializable
+	data object Albums: Route
+
+	@Serializable
+	data object Artists: Route
+
+	@Serializable
+	data object Playlists: Route
+
+	@Serializable
+	data object NowPlaying: Route
+
+	@Serializable
+	data object Settings: Route
+
+	@Serializable
+	data class EditTag(val songId: Long): Route
+
+	@Serializable
+	data class AlbumDetail(val id: Long): Route
+
+	@Serializable
+	data class ArtistDetail(val id: Long): Route
+
+	@Serializable
+	data class PlaylistDetail(val id: Long): Route
+
+}

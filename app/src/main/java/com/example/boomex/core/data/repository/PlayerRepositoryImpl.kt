@@ -12,7 +12,7 @@ class PlayerRepositoryImpl @Inject constructor(
 	private val playerManager: PlayerManager
 ): PlayerRepository {
 	override fun startPlayer() {
-		playerManager.playPause()
+		playerManager.start()
 	}
 
 	override fun playPause() {

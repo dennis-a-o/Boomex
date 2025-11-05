@@ -70,7 +70,6 @@ configurations.all {
 }
 
 dependencies {
-	//implementation(libs.androidx.core)
 	implementation(libs.androidx.core.ktx)
 	implementation(libs.androidx.lifecycle.runtime.ktx)
 	implementation(libs.androidx.activity.compose)
@@ -91,6 +90,7 @@ dependencies {
 	implementation(libs.datastore.preferences.core)
 
 	implementation(libs.androidx.core.splashscreen)
+	implementation(libs.androidx.glance.appwidget)
 
 	ksp(libs.androidx.room.compiler)
 	implementation(libs.androidx.room.ktx)
@@ -100,7 +100,6 @@ dependencies {
 	implementation(libs.androidx.junit.ktx)
 
 	ksp(libs.hilt.compiler)
-
 	implementation(libs.hilt.android)
 	implementation(libs.hilt.android.testing)
 	implementation(libs.hilt.compiler)
@@ -127,6 +126,9 @@ dependencies {
 	implementation(libs.androidx.documentfile)
 	implementation(libs.androidx.palette)
 	implementation(libs.androidx.test.core)
+	implementation(libs.androidx.compose.material3.adaptive.navigationSuite)
+	implementation("com.google.accompanist:accompanist-adaptive:0.26.2-beta")
+
 	testImplementation(libs.junit)
 	androidTestImplementation(libs.androidx.junit)
 	androidTestImplementation(libs.androidx.espresso.core)
@@ -139,5 +141,4 @@ dependencies {
 	debugImplementation(libs.androidx.compose.ui.tooling)
 	debugImplementation(libs.androidx.compose.ui.test.manifest)
 	testImplementation(kotlin("test"))
-	//kspAndroidTest(libs.hilt.compiler)
 }
