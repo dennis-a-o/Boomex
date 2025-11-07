@@ -1,18 +1,24 @@
 package com.example.boomex.core.data.repository
 
 import android.graphics.Bitmap
+import android.util.Log
 import com.example.boomex.core.domain.model.RepeatMode
 import com.example.boomex.core.domain.model.Song
 import com.example.boomex.core.domain.repository.PlayerRepository
 import com.example.boomex.core.player.PlayerManager
+import com.example.boomex.core.sync.MediaSyncManager
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class PlayerRepositoryImpl @Inject constructor(
-	private val playerManager: PlayerManager
+	private val playerManager: PlayerManager,
+	private val mediaSyncManager: MediaSyncManager
 ): PlayerRepository {
+
 	override fun startPlayer() {
 		playerManager.start()
+		mediaSyncManager.startOneTimeSync()
+		mediaSyncManager.startPeriodicSync()
 	}
 
 	override fun playPause() {
@@ -56,6 +62,7 @@ class PlayerRepositoryImpl @Inject constructor(
 
 	override fun stopPlayer() {
 		playerManager.finish()
+		mediaSyncManager.stopPeriodicSync()
 	}
 
 	override fun nowPlayingSongs(): Flow<List<Song>> = playerManager.nowPlayingSongs

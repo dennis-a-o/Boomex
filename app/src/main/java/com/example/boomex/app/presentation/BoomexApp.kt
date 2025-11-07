@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldLayout
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -54,40 +54,46 @@ fun BoomexApp(
 		navigationSuite = {
 			when (windowSizeClass) {
 				WindowSizeClass.Compact -> {
-					Column (
-						Modifier
-							.background(
-								MaterialTheme.colorScheme.surface,
-								RoundedCornerShape(16.dp)
-							)
-					){
-						if (!(appState.currentDestination?.hasRoute(Route.NowPlaying::class) ?: false)) {
-							currentSong?.let {
-								BoomexMinPlayer(
-									song = it,
-									currentSongProgress = currentSongProgress,
-									isPLaying = isPlaying,
-									songBitmap = currentSongBitmap,
-									modifier = Modifier
-										.windowInsetsPadding(
-											insets = if (topDestination != null) {
-												WindowInsets()
-											} else {
-												WindowInsets.navigationBars
-											}
-										),
-									onClick = { appState.navController.navigate(Route.NowPlaying) },
-									onPlayPause = { appState.onPlayPause() }
+					Surface(
+						color = MaterialTheme.colorScheme.surfaceContainerLowest
+					) {
+						Column(
+							Modifier
+								.background(
+									MaterialTheme.colorScheme.surface,
+									RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+								)
+						) {
+							if (!(appState.currentDestination?.hasRoute(Route.NowPlaying::class)
+									?: false)
+							) {
+								currentSong?.let {
+									BoomexMinPlayer(
+										song = it,
+										currentSongProgress = currentSongProgress,
+										isPLaying = isPlaying,
+										songBitmap = currentSongBitmap,
+										modifier = Modifier
+											.windowInsetsPadding(
+												insets = if (topDestination != null) {
+													WindowInsets()
+												} else {
+													WindowInsets.navigationBars
+												}
+											),
+										onClick = { appState.navController.navigate(Route.NowPlaying) },
+										onPlayPause = { appState.onPlayPause() }
+									)
+								}
+							}
+							if (topDestination != null) {
+								BoomexBottomBar(
+									currentDestination = appState.currentDestination,
+									navigateToTopLevelDestination = {
+										appState.navigateToTopLevelDestination(it)
+									}
 								)
 							}
-						}
-						if(topDestination != null) {
-							BoomexBottomBar(
-								currentDestination = appState.currentDestination,
-								navigateToTopLevelDestination = {
-									appState.navigateToTopLevelDestination(it)
-								}
-							)
 						}
 					}
 				}

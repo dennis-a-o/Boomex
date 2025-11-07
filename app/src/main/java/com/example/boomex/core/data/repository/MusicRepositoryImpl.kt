@@ -37,9 +37,12 @@ class MusicRepositoryImpl @Inject constructor(
 	override suspend fun syncSongs() {
 		val songs = musicFileSource.scanMusic()
 
-		val songIds = songs.map { it.id }
+		val songIdChucks = songs.map { it.id }.chunked(900)
 
-		songDao.deleteSongsNotInList(songIds)
+		songIdChucks.forEach { songIds ->
+			songDao.deleteSongsNotInList(songIds)
+		}
+
 		songDao.insertSongs(songs.map { it.toSongEntity() })
 	}
 

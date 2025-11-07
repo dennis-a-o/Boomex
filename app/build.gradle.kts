@@ -99,13 +99,13 @@ dependencies {
 	implementation(libs.androidx.room.testing)
 	implementation(libs.androidx.junit.ktx)
 
-	ksp(libs.hilt.compiler)
-	implementation(libs.hilt.android)
-	implementation(libs.hilt.android.testing)
-	implementation(libs.hilt.compiler)
+	ksp(libs.dagger.hilt.compiler)
+	implementation(libs.dagger.hilt.android)
+	implementation(libs.dagger.hilt.android.testing)
 
 	implementation(libs.androidx.hilt.common)
 	implementation(libs.androidx.hilt.work)
+	ksp(libs.androidx.hilt.compiler)
 
 	implementation(libs.androidx.work.runtime)
 
@@ -127,7 +127,7 @@ dependencies {
 	implementation(libs.androidx.palette)
 	implementation(libs.androidx.test.core)
 	implementation(libs.androidx.compose.material3.adaptive.navigationSuite)
-	implementation("com.google.accompanist:accompanist-adaptive:0.26.2-beta")
+	implementation(libs.google.accompanist.adaptive)
 
 	testImplementation(libs.junit)
 	androidTestImplementation(libs.androidx.junit)
