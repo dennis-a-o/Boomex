@@ -1,12 +1,19 @@
 package com.example.boomex.app
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import com.example.boomex.app.presentation.BoomexApp
 import com.example.boomex.app.presentation.rememberBoomexAppState
 import com.example.boomex.core.domain.repository.PlayerRepository
@@ -22,8 +29,6 @@ class MainActivity : ComponentActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		enableEdgeToEdge()
-
-		playerRepository.startPlayer()
 
 		setContent {
 			val darkTheme = isSystemInDarkTheme()
@@ -42,6 +47,8 @@ class MainActivity : ComponentActivity() {
 				)
 			}
 		}
+
+		playerRepository.startPlayer()
 	}
 
 	override fun onDestroy() {
@@ -49,3 +56,4 @@ class MainActivity : ComponentActivity() {
 		playerRepository.stopPlayer()
 	}
 }
+

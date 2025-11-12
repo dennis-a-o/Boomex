@@ -82,6 +82,7 @@ dependencies {
 	implementation(libs.androidx.appcompat)
 
 	implementation(libs.compose.navigation)
+	implementation(libs.androidx.hilt.navigation.compose)
 
 	implementation(libs.kotlinx.serialization.json )
 

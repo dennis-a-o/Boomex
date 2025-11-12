@@ -1,9 +1,9 @@
 package com.example.boomex.core.data.repository
 
+import android.content.ContentUris
 import android.content.Context
-import android.net.Uri
+import android.provider.MediaStore
 import androidx.room.RoomRawQuery
-import com.example.boomex.core.data.mediastore.MusicFileSource
 import com.example.boomex.core.data.database.dao.PlayListDao
 import com.example.boomex.core.data.database.dao.PlayListSongDao
 import com.example.boomex.core.data.database.dao.SongDao
@@ -12,6 +12,7 @@ import com.example.boomex.core.data.mappers.toPlayListEntity
 import com.example.boomex.core.data.mappers.toPlayListSongEntity
 import com.example.boomex.core.data.mappers.toSong
 import com.example.boomex.core.data.mappers.toSongEntity
+import com.example.boomex.core.data.mediastore.MusicFileSource
 import com.example.boomex.core.domain.model.Album
 import com.example.boomex.core.domain.model.AlbumSortColumn
 import com.example.boomex.core.domain.model.Artist
@@ -22,6 +23,7 @@ import com.example.boomex.core.domain.model.Song
 import com.example.boomex.core.domain.model.SongSortColumn
 import com.example.boomex.core.domain.model.SortOrder
 import com.example.boomex.core.domain.repository.MusicRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -96,7 +98,7 @@ class MusicRepositoryImpl @Inject constructor(
 				SELECT 
 					albumId AS id, 
 					album AS name, 
-					uri AS coverUri,
+					albumId AS albumId,
 					artist,
 					COUNT(*) AS songCount
 				FROM songs 
@@ -123,7 +125,7 @@ class MusicRepositoryImpl @Inject constructor(
 				SELECT
 					artistId AS id, 
 					artist AS name, 
-					uri AS coverUri,
+					albumId,
 					COUNT(*) AS songCount
 				FROM songs
 				GROUP BY artist
@@ -155,23 +157,17 @@ class MusicRepositoryImpl @Inject constructor(
 	override suspend fun addSongsToPlayList(
 		playList: PlayList,
 		songs: List<Song>,
-		newPlayList: Boolean
+
 	) {
-
-		val playListId = if (newPlayList){
-			 playListDao.createPlayList(playList.toPlayListEntity()).first()
-		}else{
-			playList.id
-		}
-
-		val playListSongs = songs.map {
+		val playListSongEntities = songs.map {
 			PlayListSong(
 				id = 0,
-				playListId = playListId,
+				playListId = playList.id,
 				songId = it.id
 			).toPlayListSongEntity()
 		}
-		playListSongDao.insertPlayListSongs(playListSongs)
+
+		playListSongDao.insertPlayListSongs(playListSongEntities)
 	}
 
 	override fun getPlayLists(): Flow<List<PlayList>> {
@@ -222,16 +218,18 @@ class MusicRepositoryImpl @Inject constructor(
 	}
 
 	override suspend fun deleteSongs(songs: List<Song>) {
-		try {
-			songs.forEach {
-				val uri = Uri.parse(it.uri)
-				context.contentResolver.delete(uri,null,null)
+
+			songs.forEach { song ->
+				val uri = ContentUris.withAppendedId(
+					MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+					song.id
+				)
+
+				context.contentResolver.delete(uri, null, null)
 			}
 			val songIds = songs.map { it.id }
+
 			playListSongDao.deletePlayListSongBySongIds(songIds)
 			songDao.deleteSongs(songIds)
-		}catch (e: Exception){
-
-		}
 	}
 }

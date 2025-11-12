@@ -10,12 +10,12 @@ import androidx.room.PrimaryKey
 	indices = [Index(value = ["name"], unique = true)]
 )
 data class PlayListEntity(
-	@PrimaryKey
+	@PrimaryKey(autoGenerate = true)
 	val id: Long,
 	@ColumnInfo(name = "name")
 	val name: String,
-	@ColumnInfo(name = "coverUri")
-	val coverUri: String? = "",
+	@ColumnInfo(name = "albumId")
+	val albumId: Long? = null,
 	@ColumnInfo(name = "songCount")
 	val songCount: Int = 0,
 	@ColumnInfo(name = "createdAt")

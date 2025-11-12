@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "playListSong")
 data class PlayListSongEntity(
-	@PrimaryKey
+	@PrimaryKey(autoGenerate = true)
 	val id: Long,
 	@ColumnInfo(name = "playListId")
 	val playListId: Long,

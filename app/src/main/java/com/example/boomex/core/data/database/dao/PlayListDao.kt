@@ -15,7 +15,7 @@ interface PlayListDao {
 		SELECT
 		 	playList.id,
 			playList.name AS name,
-			songs.uri AS coverUri,
+			songs.albumId,
 			COUNT(playListSong.id) AS songCount,
 			playList.createdAt
 		FROM playList
@@ -29,7 +29,7 @@ interface PlayListDao {
 	@Query("SELECT * FROM playList WHERE name = :name")
 	suspend fun getPlayListByName(name:String): PlayListEntity?
 
-	@Insert(onConflict = OnConflictStrategy.REPLACE)
+	@Insert(onConflict = OnConflictStrategy.IGNORE)
 	suspend fun createPlayList(vararg playList: PlayListEntity): LongArray
 
 	@Update

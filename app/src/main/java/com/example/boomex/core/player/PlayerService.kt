@@ -1,8 +1,11 @@
 package com.example.boomex.core.player
 
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
+import androidx.core.net.toUri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -18,6 +21,7 @@ import com.example.boomex.app.MainActivity
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
+import java.lang.Thread.sleep
 import javax.inject.Inject
 import kotlin.system.exitProcess
 
@@ -98,13 +102,17 @@ class PlayerService: MediaSessionService() {
 				.setCallback(PlayerSessionCallback())
 				.setSessionActivity(
 					PendingIntent.getActivity(
-						this,
-						0,
-						Intent(this, MainActivity::class.java).apply {
-							flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-							putExtra("from_notification", true)
+						this@PlayerService.applicationContext,
+						1,
+						Intent().apply {
+							action = Intent.ACTION_VIEW
+							data = "app://com.example.boomex/Playlists".toUri()
+							component = ComponentName(
+								this@PlayerService.applicationContext.packageName,
+								"com.example.boomex.app.MainActivity",
+							)
 						},
-						PendingIntent.FLAG_UPDATE_CURRENT  or PendingIntent.FLAG_IMMUTABLE
+						PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 					)
 				)
 				.setMediaButtonPreferences(customLayout)
@@ -118,62 +126,11 @@ class PlayerService: MediaSessionService() {
 
 	override fun onTaskRemoved(rootIntent: Intent?) {
 		super.onTaskRemoved(rootIntent)
-		if (player.playWhenReady){
-			player.pause()
-		}
-		stopSelf()
-	}
 
-	override fun onDestroy() {
-		mediaSession?.run {
-			player.release()
-			release()
-			mediaSession = null
-		}
-		super.onDestroy()
-	}
+		pauseAllPlayersAndStopSelf()
+		stopForeground(STOP_FOREGROUND_REMOVE)
 
-	private fun handlePreviousCommand(){
-		playerManager.previousSong()
-	}
-
-	private fun handleNextCommand(){
-		playerManager.nextSong()
-	}
-
-	private fun handleFavoriteCommand(){
-		isFavorite = !isFavorite
-		updateFavoriteButton()
-		//save to db for repository
-	}
-
-	private fun updateFavoriteButton(){
-		val favoriteButton = CommandButton.Builder(CommandButton.ICON_UNDEFINED)
-			.setDisplayName(if(isFavorite) "Favorite" else "UnFavorite")
-			.setSessionCommand(SessionCommand(COMMAND_FAVORITE, Bundle.EMPTY))
-			.setCustomIconResId(if(isFavorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border)
-			.setSlots(CommandButton.SLOT_OVERFLOW)
-			.build()
-
-		val currentLayout = mediaSession?.mediaButtonPreferences
-		val updatedLayout = currentLayout?.map { button ->
-			if (button.sessionCommand?.customAction == COMMAND_FAVORITE){
-				favoriteButton
-			}else{
-				button
-			}
-		}
-
-		updatedLayout?.let { mediaSession?.setMediaButtonPreferences(it) }
-	}
-
-	private fun handleCloseCommand(){
-		stopSelf()
-		exitProcess(0)
-	}
-
-	private fun updateFavorite(){
-
+		playerManager.finish()
 	}
 
 	@UnstableApi
@@ -185,6 +142,7 @@ class PlayerService: MediaSessionService() {
 			startIndex: Int,
 			startPositionMs: Long
 		): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+			Log.d("PS","${playerManager.currentSong.value}")
 			return super.onSetMediaItems(
 				mediaSession,
 				controller,
@@ -240,11 +198,71 @@ class PlayerService: MediaSessionService() {
 			}
 		}
 
+		private fun handlePreviousCommand(){
+			playerManager.previousSong()
+		}
+
+		private fun handleNextCommand(){
+			playerManager.nextSong()
+		}
+
+		private fun handleFavoriteCommand(){
+			isFavorite = !isFavorite
+			updateFavoriteButton()
+			//save to db for repository
+		}
+
+		private fun updateFavoriteButton(){
+			val favoriteButton = CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+				.setDisplayName(if(isFavorite) "Favorite" else "UnFavorite")
+				.setSessionCommand(SessionCommand(COMMAND_FAVORITE, Bundle.EMPTY))
+				.setCustomIconResId(if(isFavorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border)
+				.setSlots(CommandButton.SLOT_OVERFLOW)
+				.build()
+
+			val currentLayout = mediaSession?.mediaButtonPreferences
+			val updatedLayout = currentLayout?.map { button ->
+				if (button.sessionCommand?.customAction == COMMAND_FAVORITE){
+					favoriteButton
+				}else{
+					button
+				}
+			}
+
+			updatedLayout?.let { mediaSession?.setMediaButtonPreferences(it) }
+		}
+
+		private fun handleCloseCommand(){
+			pauseAllPlayersAndStopSelf()
+			stopForeground(STOP_FOREGROUND_REMOVE)
+
+			playerManager.finish()
+			//work round so Player manager can finish
+			sleep(1_000)
+			exitProcess(0)
+		}
+
+		private fun updateFavorite(){
+
+		}
+
 		override fun onPostConnect(session: MediaSession, controller: MediaSession.ControllerInfo) {
 			super.onPostConnect(session, controller)
 			if (customLayout.isEmpty()){
 				mediaSession?.setMediaButtonPreferences(customLayout)
 			}
 		}
+	}
+
+	override fun onDestroy() {
+		mediaSession?.run {
+			player.release()
+			release()
+			mediaSession = null
+		}
+
+		playerManager.finish()
+
+		super.onDestroy()
 	}
 }

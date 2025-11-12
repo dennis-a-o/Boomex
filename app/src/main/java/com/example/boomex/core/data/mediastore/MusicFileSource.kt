@@ -74,6 +74,7 @@ class MusicFileSource @Inject constructor(
 					val dateModified = cursor.getLong(dateModifiedColumn)
 					val fileName = cursor.getString(displayNameColumn)
 
+
 					if (duration > 0) {
 						songs.add(
 							Song(

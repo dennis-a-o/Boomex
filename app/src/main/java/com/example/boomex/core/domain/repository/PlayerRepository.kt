@@ -13,7 +13,7 @@ interface PlayerRepository {
 	fun shuffle()
 	fun repeat()
 	fun seekTo(position: Long)
-	fun addToQueue(song: Song)
+	fun addToQueue(vararg song: Song)
 	fun setPlayListSongs(songs:List<Song>,startPosition: Int)
 	fun clearPlayListQueue()
 	fun stopPlayer()
@@ -23,5 +23,4 @@ interface PlayerRepository {
 	fun repeatMode(): Flow<RepeatMode>
 	fun isPlaying(): Flow<Boolean>
 	fun isShuffle(): Flow<Boolean>
-	fun currentSongBitMap(): Flow<Bitmap?>
 }

@@ -37,7 +37,7 @@ interface SongDao {
 		SELECT 
 			albumId AS id, 
 			album AS name, 
-			uri AS coverUri,
+			albumId AS albumId,
 			artist,
 			COUNT(*) AS songCount
 		FROM songs 
@@ -54,7 +54,7 @@ interface SongDao {
 		SELECT
 			artistId AS id, 
 			artist AS name, 
-			uri AS coverUri,
+			albumId AS albumId,
 			COUNT(*) AS songCount
 		FROM songs
 		WHERE artist LIKE '%' || :query || '%'
@@ -67,7 +67,7 @@ interface SongDao {
 		SELECT 
 			albumId AS id, 
 			album AS name, 
-			uri AS coverUri,
+			albumId AS albumId,
 			artist,
 			COUNT(*) AS songCount
 		FROM songs 
@@ -81,7 +81,7 @@ interface SongDao {
 		SELECT
 			artistId AS id, 
 			artist AS name, 
-			uri AS coverUri,
+			albumId AS albumId,
 			COUNT(*) AS songCount
 		FROM songs
 		WHERE artistId = :artistId

@@ -13,6 +13,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldLayout
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -47,8 +48,6 @@ fun BoomexApp(
 	val currentSong by appState.currentSong.collectAsStateWithLifecycle()
 	val isPlaying by appState.isPlaying.collectAsStateWithLifecycle()
 	val currentSongProgress by appState.currentSongProgress.collectAsStateWithLifecycle()
-	val currentSongBitmap by appState.currentSongBitmap.collectAsStateWithLifecycle()
-
 
 	NavigationSuiteScaffoldLayout(
 		navigationSuite = {
@@ -72,7 +71,6 @@ fun BoomexApp(
 										song = it,
 										currentSongProgress = currentSongProgress,
 										isPLaying = isPlaying,
-										songBitmap = currentSongBitmap,
 										modifier = Modifier
 											.windowInsetsPadding(
 												insets = if (topDestination != null) {

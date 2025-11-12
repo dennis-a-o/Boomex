@@ -9,7 +9,7 @@ fun PlayListEntity.toPlayList(): PlayList{
 	return PlayList(
 		id = id,
 		name = name,
-		coverUri = coverUri ?: "",
+		albumId = albumId ?: 0,
 		songCount = songCount,
 		createdAt = createdAt
 	)

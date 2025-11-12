@@ -1,6 +1,7 @@
 package com.example.boomex.app.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.navigation.NavDestination
@@ -64,13 +65,6 @@ class BoomexAppState(
 			scope = coroutineScope,
 			started = SharingStarted.WhileSubscribed(5_000),
 			initialValue = false
-		)
-
-	val currentSongBitmap = playerRepository.currentSongBitMap()
-		.stateIn(
-			scope = coroutineScope,
-			started = SharingStarted.WhileSubscribed(5_000),
-			initialValue = null
 		)
 
 	val currentSongProgress = playerRepository.currentPosition()

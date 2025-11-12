@@ -9,6 +9,8 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import androidx.annotation.OptIn
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -29,6 +31,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -36,6 +39,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.random.Random
+import kotlin.system.exitProcess
 
 @Singleton
 class PlayerManager @Inject constructor(
@@ -56,9 +60,8 @@ class PlayerManager @Inject constructor(
 	private val _currentPosition = MutableStateFlow(0L)
 	private val _currentSong = MutableStateFlow<Song?>(null)
 	private val _isPlaying = MutableStateFlow(false)
-	private val _repeatMode = MutableStateFlow(RepeatMode.OFF)
+	private val _repeatMode = MutableStateFlow(RepeatMode.ALL)
 	private val _shuffle = MutableStateFlow(false)
-	private val _currentSongBitmap = MutableStateFlow<Bitmap?>(null)
 
 	val nowPlayingSongs = _nowPlayingSongs.asStateFlow()
 	val currentPosition = _currentPosition.asStateFlow()
@@ -66,7 +69,6 @@ class PlayerManager @Inject constructor(
 	val repeatMode = _repeatMode.asStateFlow()
 	val isPlaying = _isPlaying.asStateFlow()
 	val shuffle = _shuffle.asStateFlow()
-	val currentSongBitmap= _currentSongBitmap.asStateFlow()
 
 	@OptIn(UnstableApi::class)
 	fun start(){
@@ -86,29 +88,6 @@ class PlayerManager @Inject constructor(
 
 	private fun initController(){
 		controller.addListener(object : Player.Listener{
-			override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
-				val artData = mediaMetadata.artworkData
-				artData?.let {
-				_currentSongBitmap.value = BitmapFactory.decodeByteArray(
-						it,
-						0,
-						it.size
-					)
-				}
-			}
-
-			override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-				super.onMediaItemTransition(mediaItem, reason)
-				when(reason){
-					Player.MEDIA_ITEM_TRANSITION_REASON_SEEK -> {
-						Log.d("PlayerManager","onMediaItemTransition MEDIA_ITEM_TRANSITION_REASON_SEEK")
-					}
-					Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT -> {
-						Log.d("PlayerManager","onMediaItemTransition MEDIA_ITEM_TRANSITION_REASON_REPEAT")
-					}
-				}
-			}
-
 			override fun onPositionDiscontinuity(
 				oldPosition: Player.PositionInfo,
 				newPosition: Player.PositionInfo,
@@ -130,10 +109,7 @@ class PlayerManager @Inject constructor(
 
 					Player.STATE_ENDED -> {
 						if(!isPlayerStateEndedHandled) {
-							Log.d(
-								"PlayerManager",
-								"ON_PLAYBACK_STATE_CHANGED_ENDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
-							)
+							nextSong()
 							isPlayerStateEndedHandled = true
 						}
 					}
@@ -158,7 +134,7 @@ class PlayerManager @Inject constructor(
 		handler.post (object : Runnable {
 			override fun run() {
 				_currentPosition.value = controller.currentPosition
-				handler.postDelayed(this,1_000)
+				handler.postDelayed(this, 1_000)
 			}
 		})
 	}
@@ -167,19 +143,25 @@ class PlayerManager @Inject constructor(
 		playerManagerScope.launch {
 			val playbackState = playerPreferences.getPlaybackState()
 
+			Log.d("PM","$playbackState")
+
 			_repeatMode.value = playbackState.repeat
 			_shuffle.value = playbackState.shuffle
 			_currentSong.value = songDao.getSong(playbackState.songId)?.toSong()
 
 			_currentSong.value?.let {
-				prepare(it)
-				controller.seekTo(playbackState.position)
+				withContext(Dispatchers.Main) {
+					prepare(it)
+					controller.seekTo(0,playbackState.position)
+				}
 			}
 
-			_nowPlayingSongs.value = songDao
-				.getAllSongsInIds(playbackState.nowPlayingSongIds)
-				.map { it.toSong() }
-				.toMutableList()
+			val iDsChucks = playbackState.nowPlayingSongIds.chunked(900)
+
+			iDsChucks.forEach { chucksIds ->
+				val songs = songDao.getAllSongsInIds(chucksIds).map { it.toSong() }
+				_nowPlayingSongs.value.addAll(songs)
+			}
 		}
 	}
 
@@ -225,16 +207,6 @@ class PlayerManager @Inject constructor(
 		}
 	}
 
-	fun test(uris: List<Uri>){
-		val mis = uris.map {
-			MediaItem.fromUri(it)
-		}
-
-		controller.setMediaItems(mis)
-		controller.repeatMode = Player.REPEAT_MODE_OFF
-		controller.prepare()
-	}
-
 	fun repeat(){
 		val newRepeatMode = when(_repeatMode.value) {
 			RepeatMode.OFF -> RepeatMode.ONE
@@ -274,7 +246,7 @@ class PlayerManager @Inject constructor(
 			}
 			RepeatMode.ALL -> {
 				val nextSongIndex = (_nowPlayingSongs.value.indexOf(_currentSong.value) + 1) % _nowPlayingSongs.value.size
-				_currentSong.value = _nowPlayingSongs.value.get(nextSongIndex)
+				_currentSong.value = _nowPlayingSongs.value[nextSongIndex]
 				_currentSong.value?.let {
 					prepare(it)
 					play()
@@ -284,37 +256,33 @@ class PlayerManager @Inject constructor(
 	}
 
 	fun previousSong(){
-		val previousSongIndex = (_nowPlayingSongs.value.indexOf(_currentSong.value) + 1) % _nowPlayingSongs.value.size
-		_currentSong.value = _nowPlayingSongs.value[previousSongIndex]
+		val previousSongIndex = (_nowPlayingSongs.value.indexOf(_currentSong.value) - 1)
+
+		val index =  if (previousSongIndex >= 0){
+			previousSongIndex
+		} else {
+			(_nowPlayingSongs.value.size -1)
+		}
+
+		_currentSong.value = _nowPlayingSongs.value[index]
+
 		_currentSong.value?.let {
 			prepare(it)
 			play()
 		}
 	}
 
-	fun addToQueue(song: Song){
+	fun addToQueue(vararg song: Song){
 		val currentSongIndex = _nowPlayingSongs.value.indexOf(_currentSong.value)
 		val addIndex = (currentSongIndex + 1) % _nowPlayingSongs.value.size
 
-		_nowPlayingSongs.value.add(
-			addIndex,
-			song
-		)
+		_nowPlayingSongs.value.addAll(addIndex, song.toList())
 	}
 
 	fun prepare(song: Song){
-		val mediaItem = MediaItem.Builder()
-			.setUri(song.uri)
-			.setMediaId(song.id.toString())
-			.setMediaMetadata(
-				MediaMetadata.Builder()
-					.setTitle(song.title)
-					.setArtist(song.artist)
-					.setAlbumTitle(song.album)
-					.setArtworkUri(null)
-					.build()
-			)
-			.build()
+		val mediaItem = MediaItem.fromUri(song.uri)
+
+		controller.repeatMode = Player.REPEAT_MODE_OFF
 		controller.setMediaItem(mediaItem)
 		controller.prepare()
 	}
@@ -324,10 +292,6 @@ class PlayerManager @Inject constructor(
 	}
 
 	fun finish(){
-		controllerFuture?.let {
-			MediaController.releaseFuture(it)
-		}
-
 		playerManagerScope.launch {
 			playerPreferences.savePlaybackState(
 				PlaybackState(
@@ -340,6 +304,10 @@ class PlayerManager @Inject constructor(
 			)
 		}
 
-		job.cancel()
+		controllerFuture?.let {
+			MediaController.releaseFuture(it)
+		}
+
+		Log.d("PM","finish()")
 	}
 }

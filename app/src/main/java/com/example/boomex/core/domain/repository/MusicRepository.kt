@@ -24,7 +24,7 @@ interface MusicRepository {
 	fun searchAlbums(query: String): Flow<List<Album>>
 	fun searchArtists(query: String): Flow<List<Artist>>
 	suspend fun addPlayList(playList: PlayList)
-	suspend fun addSongsToPlayList(playList: PlayList, songs: List<Song>, newPlayList: Boolean)
+	suspend fun addSongsToPlayList(playList: PlayList, songs: List<Song>)
 	fun getPlayLists(): Flow<List<PlayList>>
 	fun getSongsByPlayListId(playListId: Long): Flow<List<Song>>
 	suspend fun updatePlayList(playList: PlayList)

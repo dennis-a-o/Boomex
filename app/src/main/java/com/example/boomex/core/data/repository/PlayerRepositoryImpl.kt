@@ -45,8 +45,8 @@ class PlayerRepositoryImpl @Inject constructor(
 		playerManager.seekTo(position)
 	}
 
-	override fun addToQueue(song: Song) {
-		playerManager.addToQueue(song)
+	override fun addToQueue(vararg song: Song) {
+		playerManager.addToQueue(*song)
 	}
 
 	override fun setPlayListSongs(
@@ -61,7 +61,6 @@ class PlayerRepositoryImpl @Inject constructor(
 	}
 
 	override fun stopPlayer() {
-		playerManager.finish()
 		mediaSyncManager.stopPeriodicSync()
 	}
 
@@ -76,6 +75,4 @@ class PlayerRepositoryImpl @Inject constructor(
 	override fun isPlaying(): Flow<Boolean> = playerManager.isPlaying
 
 	override fun isShuffle(): Flow<Boolean> = playerManager.shuffle
-
-	override fun currentSongBitMap(): Flow<Bitmap?> = playerManager.currentSongBitmap
 }
