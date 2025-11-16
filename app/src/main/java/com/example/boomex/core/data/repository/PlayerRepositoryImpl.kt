@@ -14,10 +14,14 @@ class PlayerRepositoryImpl @Inject constructor(
 	private val playerManager: PlayerManager,
 	private val mediaSyncManager: MediaSyncManager
 ): PlayerRepository {
+	private var isStarted = false
 
 	override fun startPlayer() {
-		playerManager.start()
-		mediaSyncManager.startOneTimeSync()
+		if (!isStarted) {
+			playerManager.start()
+			mediaSyncManager.startOneTimeSync()
+			isStarted = true
+		}
 		mediaSyncManager.startPeriodicSync()
 	}
 
@@ -75,4 +79,6 @@ class PlayerRepositoryImpl @Inject constructor(
 	override fun isPlaying(): Flow<Boolean> = playerManager.isPlaying
 
 	override fun isShuffle(): Flow<Boolean> = playerManager.shuffle
+
+	override fun currentSongBitmap(): Flow<Bitmap?> = playerManager.currentSongBitmap
 }

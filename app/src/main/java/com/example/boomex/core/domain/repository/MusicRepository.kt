@@ -34,5 +34,7 @@ interface MusicRepository {
 	fun isSongFavorite(songId: Long): Flow<Boolean>
 	suspend fun getPlayListByName(name: String): PlayList?
 	suspend fun deleteSongs(songs: List<Song>)
+	suspend fun getOrCreateFavoritePlaylist(name: String = "Favorites"): PlayList?
+	suspend fun toggleFavorite(song: Song)
 }
 

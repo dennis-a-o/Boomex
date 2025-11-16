@@ -1,7 +1,6 @@
 package com.example.boomex.app.presentation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.navigation.NavDestination
@@ -73,8 +72,6 @@ class BoomexAppState(
 			started = SharingStarted.WhileSubscribed(5_000),
 			initialValue = 0L
 		)
-
-	val topLevelDestination = TopLevelDestination.entries
 
 	val onPlayPause = { playerRepository.playPause() }
 

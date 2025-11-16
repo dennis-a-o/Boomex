@@ -103,7 +103,7 @@ private fun PlaylistItem(
 				.shadow(1.dp, RoundedCornerShape(16.dp))
 				.size(45.dp)
 				.clip(RoundedCornerShape(16.dp)),
-			error = painterResource(R.raw.demo),
+			error = painterResource(R.drawable.default_music_art),
 			contentScale = ContentScale.Crop
 		)
 		Spacer(Modifier.width(16.dp))

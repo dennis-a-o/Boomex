@@ -275,6 +275,14 @@ class SongsViewModel @Inject constructor(
 			}catch (_: Exception){
 
 			}
+			if (_songsState.value.isSelecting){
+				_songsState.update {
+					it.copy(
+						isSelecting = false,
+						selectedSongs = emptyList()
+					)
+				}
+			}
 		}
 	}
 }

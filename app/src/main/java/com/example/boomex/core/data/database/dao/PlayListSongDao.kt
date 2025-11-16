@@ -40,4 +40,7 @@ interface PlayListSongDao {
 
 	@Query("DELETE FROM playListSong WHERE playListId IN (:playListIds)")
 	suspend fun deleteAllPlayListSongByPlayListIds(playListIds: List<Long>)
+
+	@Query("DELETE FROM playListSong WHERE playListId = :playListId AND songId = :songId")
+	suspend fun deletePlayListSongBySongIdAndPlaylistId(songId:Long, playListId: Long)
 }

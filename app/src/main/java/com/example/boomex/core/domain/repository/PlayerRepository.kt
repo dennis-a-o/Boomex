@@ -23,4 +23,5 @@ interface PlayerRepository {
 	fun repeatMode(): Flow<RepeatMode>
 	fun isPlaying(): Flow<Boolean>
 	fun isShuffle(): Flow<Boolean>
+	fun currentSongBitmap(): Flow<Bitmap?>
 }

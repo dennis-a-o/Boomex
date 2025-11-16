@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.boomex.core.domain.model.Song
+import com.example.boomex.core.presentation.SearchType
 import com.example.boomex.core.presentation.WindowSizeClass
 import com.example.boomex.core.presentation.components.AddToPlaylistBottomSheet
 import com.example.boomex.core.presentation.components.NewPlayListDialog
@@ -34,7 +35,9 @@ import com.example.boomex.feature.songs.components.SongsTopAppBar
 
 @Composable
 fun SongsScreen(
-	viewModel: SongsViewModel = hiltViewModel()
+	viewModel: SongsViewModel = hiltViewModel(),
+	onSearchClicked: (SearchType) -> Unit,
+	onSettingsClicked: () -> Unit,
 ) {
 	val songs by viewModel.songs.collectAsState()
 	val state by viewModel.songsState.collectAsState()
@@ -124,8 +127,8 @@ fun SongsScreen(
 				onEvent = {
 					viewModel.onEvent(it)
 				},
-				onSearchClicked = {},
-				onSettingClicked = {}
+				onSearchClicked = { onSearchClicked(SearchType.Songs) },
+				onSettingClicked = onSettingsClicked
 			)
 		}
 		LazyColumn {

@@ -52,7 +52,7 @@ class PlayerNotificationProvider(
 		return if (artData != null){
 			BitmapFactory.decodeByteArray(artData,0,artData.size)
 		}else{
-			val stream = context.resources.openRawResource(R.raw.demo)
+			val stream = context.resources.openRawResource(R.raw.default_music_art)
 			BitmapFactory.decodeStream(stream)
 		}
 	}

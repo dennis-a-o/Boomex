@@ -3,10 +3,12 @@ package com.example.boomex.core.data.repository
 import android.content.ContentUris
 import android.content.Context
 import android.provider.MediaStore
+import android.util.Log
 import androidx.room.RoomRawQuery
 import com.example.boomex.core.data.database.dao.PlayListDao
 import com.example.boomex.core.data.database.dao.PlayListSongDao
 import com.example.boomex.core.data.database.dao.SongDao
+import com.example.boomex.core.data.database.model.PlayListSongEntity
 import com.example.boomex.core.data.mappers.toPlayList
 import com.example.boomex.core.data.mappers.toPlayListEntity
 import com.example.boomex.core.data.mappers.toPlayListSongEntity
@@ -25,6 +27,7 @@ import com.example.boomex.core.domain.model.SortOrder
 import com.example.boomex.core.domain.repository.MusicRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -36,6 +39,10 @@ class MusicRepositoryImpl @Inject constructor(
 	private val playListSongDao: PlayListSongDao,
 	private val context: Context
 ): MusicRepository {
+	companion object{
+		const val FAVORITES = "Favorites"
+	}
+
 	override suspend fun syncSongs() {
 		val songs = musicFileSource.scanMusic()
 
@@ -202,7 +209,7 @@ class MusicRepositoryImpl @Inject constructor(
 
 	override fun isSongFavorite(songId: Long): Flow<Boolean> {
 		return flow {
-			val playListId = playListDao.getPlayListByName("Favorite")?.id ?: 0
+			val playListId = playListDao.getPlayListByName(FAVORITES)?.id ?: 0
 
 			playListSongDao.getPlayListSongByPlayListIdAndSongId(
 				playListId = playListId,
@@ -215,6 +222,67 @@ class MusicRepositoryImpl @Inject constructor(
 
 	override suspend fun getPlayListByName(name: String): PlayList? {
 		return playListDao.getPlayListByName(name)?.toPlayList()
+	}
+
+	override suspend fun getOrCreateFavoritePlaylist(name: String): PlayList? {
+		val  favoritePlayList = playListDao.getPlayListByName(name)
+		return if (favoritePlayList != null) {
+			favoritePlayList.toPlayList()
+		}else{
+			playListDao.createPlayList(
+				PlayList(
+					id = 0,
+					name = name,
+					albumId = 0,
+					songCount = 0
+				).toPlayListEntity()
+			)
+
+			playListDao.getPlayListByName("Favorites")?.toPlayList()
+		}
+	}
+
+	override suspend fun toggleFavorite(song: Song) {
+		val  favoritePlayList = playListDao.getPlayListByName(FAVORITES)
+
+		val playList = if (favoritePlayList != null) {
+			favoritePlayList.toPlayList()
+		}else{
+			playListDao.createPlayList(
+				PlayList(
+					id = 0,
+					name = FAVORITES,
+					albumId = 0,
+					songCount = 0
+				).toPlayListEntity()
+			)
+
+			playListDao.getPlayListByName("Favorites")?.toPlayList()
+		}
+
+		val isInFavorite = playListSongDao.getPlayListSongByPlayListIdAndSongId(
+			playListId = playList?.id ?: 0,
+			songId = song.id
+		).first()  != null
+
+		if (isInFavorite){
+			playList?.let {
+				playListSongDao.deletePlayListSongBySongIdAndPlaylistId(
+					songId = song.id,
+					playListId = it.id
+				)
+			}
+		}else{
+			playList?.let {
+				playListSongDao.createPlayListSong(
+					PlayListSong(
+						id = 0,
+						playListId = it.id,
+						songId = song.id
+					).toPlayListSongEntity()
+				)
+			}
+		}
 	}
 
 	override suspend fun deleteSongs(songs: List<Song>) {

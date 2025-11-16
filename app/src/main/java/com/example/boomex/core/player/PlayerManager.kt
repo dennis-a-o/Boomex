@@ -4,13 +4,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import androidx.annotation.OptIn
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.mutableStateOf
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -23,27 +19,22 @@ import com.example.boomex.core.data.mappers.toSong
 import com.example.boomex.core.domain.model.PlaybackState
 import com.example.boomex.core.domain.model.RepeatMode
 import com.example.boomex.core.domain.model.Song
-import com.example.boomex.core.domain.repository.MusicRepository
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.random.Random
-import kotlin.system.exitProcess
 
 @Singleton
 class PlayerManager @Inject constructor(
-	@ApplicationContext private val context: Context,
+	private val context: Context,
 	private val playerPreferences: PlayerPreferencesDataSource,
 	private val songDao: SongDao
 ) {
@@ -62,6 +53,7 @@ class PlayerManager @Inject constructor(
 	private val _isPlaying = MutableStateFlow(false)
 	private val _repeatMode = MutableStateFlow(RepeatMode.ALL)
 	private val _shuffle = MutableStateFlow(false)
+	private val _currentSongBitmap = MutableStateFlow<Bitmap?>(null)
 
 	val nowPlayingSongs = _nowPlayingSongs.asStateFlow()
 	val currentPosition = _currentPosition.asStateFlow()
@@ -69,6 +61,7 @@ class PlayerManager @Inject constructor(
 	val repeatMode = _repeatMode.asStateFlow()
 	val isPlaying = _isPlaying.asStateFlow()
 	val shuffle = _shuffle.asStateFlow()
+	val currentSongBitmap  = _currentSongBitmap.asStateFlow()
 
 	@OptIn(UnstableApi::class)
 	fun start(){
@@ -88,6 +81,16 @@ class PlayerManager @Inject constructor(
 
 	private fun initController(){
 		controller.addListener(object : Player.Listener{
+			override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+				val artData = mediaMetadata.artworkData
+				artData?.let {
+					_currentSongBitmap.value = BitmapFactory.decodeByteArray(
+						it,
+						0,
+						it.size
+					)
+				}
+			}
 			override fun onPositionDiscontinuity(
 				oldPosition: Player.PositionInfo,
 				newPosition: Player.PositionInfo,
@@ -143,8 +146,6 @@ class PlayerManager @Inject constructor(
 		playerManagerScope.launch {
 			val playbackState = playerPreferences.getPlaybackState()
 
-			Log.d("PM","$playbackState")
-
 			_repeatMode.value = playbackState.repeat
 			_shuffle.value = playbackState.shuffle
 			_currentSong.value = songDao.getSong(playbackState.songId)?.toSong()
@@ -156,10 +157,15 @@ class PlayerManager @Inject constructor(
 				}
 			}
 
-			val iDsChucks = playbackState.nowPlayingSongIds.chunked(900)
+			val iDsChunks = playbackState.nowPlayingSongIds.chunked(900)
 
-			iDsChucks.forEach { chucksIds ->
-				val songs = songDao.getAllSongsInIds(chucksIds).map { it.toSong() }
+			iDsChunks.forEach { chunksIds ->
+				val songs = songDao.getAllSongsInIds(chunksIds).map { it.toSong() }.apply {
+					if (_shuffle.value){
+						this.shuffled()
+					}
+				}
+
 				_nowPlayingSongs.value.addAll(songs)
 			}
 		}
@@ -304,10 +310,8 @@ class PlayerManager @Inject constructor(
 			)
 		}
 
-		controllerFuture?.let {
+		controllerFuture.let {
 			MediaController.releaseFuture(it)
 		}
-
-		Log.d("PM","finish()")
 	}
 }

@@ -21,7 +21,7 @@ class PlayerBitmapLoader(
 		val bitmap = if (data?.isNotEmpty() ?: false){
 			BitmapFactory.decodeByteArray(data,0,data.size)
 		}else{
-			val stream = context.resources.openRawResource(R.raw.demo)
+			val stream = context.resources.openRawResource(R.raw.default_music_art)
 			BitmapFactory.decodeStream(stream)
 		}
 		return Futures.immediateFuture(bitmap)
@@ -35,7 +35,7 @@ class PlayerBitmapLoader(
 		val bitmap = if (data.isNotEmpty()){
 			BitmapFactory.decodeByteArray(data,0,data.size)
 		}else{
-			val stream = context.resources.openRawResource(R.raw.demo)
+			val stream = context.resources.openRawResource(R.raw.default_music_art)
 			BitmapFactory.decodeStream(stream)
 		}
 
@@ -47,12 +47,12 @@ class PlayerBitmapLoader(
 			val  bitmap = if (uri.path!= null){
 				BitmapFactory.decodeStream(context.contentResolver.openInputStream(uri))
 			} else {
-				val stream = context.resources.openRawResource(R.raw.demo)
+				val stream = context.resources.openRawResource(R.raw.default_music_art)
 				BitmapFactory.decodeStream(stream)
 			}
 			Futures.immediateFuture(bitmap)
 		} catch (e: Exception){
-			val stream = context.resources.openRawResource(R.raw.demo)
+			val stream = context.resources.openRawResource(R.raw.default_music_art)
 			val bitmap = BitmapFactory.decodeStream(stream)
 			Futures.immediateFuture(bitmap)
 		}

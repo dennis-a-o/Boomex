@@ -1,6 +1,5 @@
 package com.example.boomex.feature.songs.components
 
-import android.annotation.SuppressLint
 import android.content.ContentUris
 import android.provider.MediaStore
 import androidx.compose.foundation.background
@@ -43,7 +42,6 @@ import com.example.boomex.core.presentation.components.DeleteDialog
 import com.example.boomex.core.presentation.components.SongDetailsDialog
 import com.example.boomex.feature.songs.SongsEvent
 
-@SuppressLint("ResourceType")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SongItem(
@@ -104,8 +102,8 @@ fun SongItem(
 		AsyncImage(
 			model = song.albumId.let {
 				ContentUris.withAppendedId(
-					MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI,
-					it
+						MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI,
+				it
 				)
 			},
 			contentDescription = null,
@@ -113,7 +111,7 @@ fun SongItem(
 				.shadow(1.dp, RoundedCornerShape(16.dp))
 				.size(50.dp)
 				.clip(RoundedCornerShape(16.dp)),
-			error = painterResource(R.raw.demo),
+			error = painterResource(R.drawable.default_music_art),
 			contentScale = ContentScale.Crop
 		)
 		Spacer(Modifier.width(16.dp))

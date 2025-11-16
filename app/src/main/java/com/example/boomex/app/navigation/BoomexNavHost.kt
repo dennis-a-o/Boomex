@@ -8,16 +8,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.multidex.BuildConfig
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import com.example.boomex.app.presentation.BoomexAppState
 import com.example.boomex.core.presentation.WindowSizeClass
+import com.example.boomex.feature.nowplaying.NowPlayingScreen
 import com.example.boomex.feature.songs.SongsScreen
 
 @Composable
@@ -35,15 +38,23 @@ fun BoomexNavHost(
 		modifier = modifier
 	) {
 		composable<Route.Songs> {
-			SongsScreen()
+			SongsScreen(
+				onSearchClicked = {
+
+				},
+				onSettingsClicked = {
+
+				}
+			)
 		}
 
 		composable<Route.Albums> {
-			Column(
+			Surface(
 				modifier = Modifier
 					.fillMaxSize()
-					.background(MaterialTheme.colorScheme.surfaceContainerLowest)
+					.background(Color.Black)
 					.padding(40.dp),
+				color = Color.Black
 			) {
 				Text("Albums")
 			}
@@ -77,18 +88,15 @@ fun BoomexNavHost(
 		composable<Route.NowPlaying> (
 			deepLinks = listOf(
 				navDeepLink{
-					uriPattern = "app://com.example.boomex/Playlists"
+					uriPattern = "app://com.example.boomex/NowPlaying"
 				}
 			)
 		){
-			Column (
-				modifier = Modifier
-					.fillMaxSize()
-					.background(Color.Green.copy(alpha = 0.2f))
-					.padding(40.dp)
-			){
-				Text("Now playing")
-			}
+			NowPlayingScreen(
+				onBackClicked = {
+					navController.navigateUp()
+				}
+			)
 		}
 
 		composable<Route.Settings>{

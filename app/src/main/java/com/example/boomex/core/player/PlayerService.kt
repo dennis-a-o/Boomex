@@ -17,10 +17,15 @@ import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import com.example.boomex.R
-import com.example.boomex.app.MainActivity
+import com.example.boomex.core.domain.repository.MusicRepository
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.lang.Thread.sleep
 import javax.inject.Inject
 import kotlin.system.exitProcess
@@ -31,6 +36,11 @@ import kotlin.system.exitProcess
 class PlayerService: MediaSessionService() {
 	private lateinit var player: ExoPlayer
 	private  var mediaSession: MediaSession? = null
+
+	private val job = SupervisorJob()
+	private val playerServiceScope = CoroutineScope(Dispatchers.IO + job)
+
+	private var currentObserveFavoriteJob: Job? = null
 
 	private var isFavorite = false
 
@@ -79,9 +89,13 @@ class PlayerService: MediaSessionService() {
 	@Inject
 	lateinit var playerManager: PlayerManager
 
+	@Inject
+	lateinit var musicRepository: MusicRepository
+
 	override fun onCreate() {
 		super.onCreate()
 		initializeExoPlayerAndMediaSession()
+		observeFavorite()
 	}
 
 	private fun initializeExoPlayerAndMediaSession(){
@@ -106,7 +120,7 @@ class PlayerService: MediaSessionService() {
 						1,
 						Intent().apply {
 							action = Intent.ACTION_VIEW
-							data = "app://com.example.boomex/Playlists".toUri()
+							data = "app://com.example.boomex/NowPlaying".toUri()
 							component = ComponentName(
 								this@PlayerService.applicationContext.packageName,
 								"com.example.boomex.app.MainActivity",
@@ -117,6 +131,39 @@ class PlayerService: MediaSessionService() {
 				)
 				.setMediaButtonPreferences(customLayout)
 				.build()
+		}
+	}
+
+	private fun updateFavoriteButton(){
+		val favoriteButton = CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+			.setDisplayName(if(isFavorite) "Favorite" else "UnFavorite")
+			.setSessionCommand(SessionCommand(COMMAND_FAVORITE, Bundle.EMPTY))
+			.setCustomIconResId(if(isFavorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border)
+			.setSlots(CommandButton.SLOT_OVERFLOW)
+			.build()
+
+		val currentLayout = mediaSession?.mediaButtonPreferences
+		val updatedLayout = currentLayout?.map { button ->
+			if (button.sessionCommand?.customAction == COMMAND_FAVORITE){
+				favoriteButton
+			}else{
+				button
+			}
+		}
+
+		updatedLayout?.let { mediaSession?.setMediaButtonPreferences(it) }
+	}
+
+	private fun observeFavorite(){
+		currentObserveFavoriteJob = playerServiceScope.launch {
+			val song = playerManager.currentSong.value
+			song?.let { song ->
+				musicRepository.isSongFavorite(song.id)
+					.collect {
+						isFavorite = it
+						updateFavoriteButton()
+					}
+			}
 		}
 	}
 
@@ -142,7 +189,8 @@ class PlayerService: MediaSessionService() {
 			startIndex: Int,
 			startPositionMs: Long
 		): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
-			Log.d("PS","${playerManager.currentSong.value}")
+			currentObserveFavoriteJob?.cancel()
+			observeFavorite()
 			return super.onSetMediaItems(
 				mediaSession,
 				controller,
@@ -207,29 +255,12 @@ class PlayerService: MediaSessionService() {
 		}
 
 		private fun handleFavoriteCommand(){
-			isFavorite = !isFavorite
-			updateFavoriteButton()
-			//save to db for repository
-		}
-
-		private fun updateFavoriteButton(){
-			val favoriteButton = CommandButton.Builder(CommandButton.ICON_UNDEFINED)
-				.setDisplayName(if(isFavorite) "Favorite" else "UnFavorite")
-				.setSessionCommand(SessionCommand(COMMAND_FAVORITE, Bundle.EMPTY))
-				.setCustomIconResId(if(isFavorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border)
-				.setSlots(CommandButton.SLOT_OVERFLOW)
-				.build()
-
-			val currentLayout = mediaSession?.mediaButtonPreferences
-			val updatedLayout = currentLayout?.map { button ->
-				if (button.sessionCommand?.customAction == COMMAND_FAVORITE){
-					favoriteButton
-				}else{
-					button
+			playerServiceScope.launch {
+				val song = playerManager.currentSong.value
+				song?.let {
+					musicRepository.toggleFavorite(it)
 				}
 			}
-
-			updatedLayout?.let { mediaSession?.setMediaButtonPreferences(it) }
 		}
 
 		private fun handleCloseCommand(){
@@ -240,10 +271,6 @@ class PlayerService: MediaSessionService() {
 			//work round so Player manager can finish
 			sleep(1_000)
 			exitProcess(0)
-		}
-
-		private fun updateFavorite(){
-
 		}
 
 		override fun onPostConnect(session: MediaSession, controller: MediaSession.ControllerInfo) {
