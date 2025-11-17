@@ -62,13 +62,23 @@ import androidx.palette.graphics.Palette
 import coil.compose.AsyncImage
 import com.example.boomex.R
 import com.example.boomex.core.domain.model.RepeatMode
+import com.example.boomex.core.presentation.WindowSizeClass
+import com.example.boomex.core.presentation.components.AddToPlaylistBottomSheet
+import com.example.boomex.core.presentation.components.NewPlayListDialog
 import com.example.boomex.core.presentation.util.UiUtil
+import com.example.boomex.feature.nowplaying.components.NowPlayingTopAppBar
+import com.example.boomex.feature.nowplaying.components.SleepTimerDialog
+import com.example.boomex.feature.songs.SongsEvent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NowPlayingScreen(
+	windowSizeClass: WindowSizeClass,
 	viewModel: NowPlayingViewModel = hiltViewModel(),
-	onBackClicked: () -> Unit
+	onBackClicked: () -> Unit,
+	onNowPlayingQueueClicked: () -> Unit,
+	onEditTagClicked: (Long) -> Unit,
+	onEqualizerClicked: () -> Unit,
 ) {
 	val isPlaying by viewModel.isPlaying.collectAsState()
 	val currentSong by viewModel.currentSong.collectAsState(null)
@@ -76,7 +86,9 @@ fun NowPlayingScreen(
 	val isShuffle by viewModel.isShuffle.collectAsState()
 	val repeatMode by viewModel.repeatMode.collectAsState()
 	val currentSongBitmap by viewModel.currentSongBitmap.collectAsState()
+	val playlists by viewModel.playlists.collectAsState()
 	val isFavorite by viewModel.isFavorite
+	val sleepTimerState by viewModel.sleepTimerState.collectAsState()
 
 	val primaryColor = MaterialTheme.colorScheme.primary
 	val inverseColor = MaterialTheme.colorScheme.inversePrimary
@@ -105,39 +117,76 @@ fun NowPlayingScreen(
 		}
 	}
 
+	var openAddToPlaylistBottomSheet by remember { mutableStateOf(false) }
+	var openNewPlaylistDialog by remember { mutableStateOf(false) }
+	var openSleepTimerDialog by remember { mutableStateOf(false) }
+
+	if (openAddToPlaylistBottomSheet){
+		AddToPlaylistBottomSheet(
+			playLists = playlists,
+			onSelect = { playlist ->
+				currentSong?.let {
+					viewModel.onEvent(NowPlayingEvent.AddToPlaylist(it,playlist))
+				}
+			},
+			onNewPlayList = {
+				openNewPlaylistDialog = true
+			},
+			onDismiss = {
+				openAddToPlaylistBottomSheet = false
+			}
+		)
+	}
+
+	if (openNewPlaylistDialog) {
+		NewPlayListDialog(
+			onCreate = { newPlaylistName ->
+				viewModel.onEvent(NowPlayingEvent.AddNewPlaylist(newPlaylistName))
+			},
+			onDismiss = {
+				openNewPlaylistDialog = false
+			}
+		)
+	}
+
+	if (openSleepTimerDialog){
+		SleepTimerDialog(
+			state = sleepTimerState,
+			onDurationChange = {
+				viewModel.onEvent(NowPlayingEvent.SleepTimerDurationChange(it))
+			},
+			onStart = {
+				viewModel.onEvent(NowPlayingEvent.StartSleepTimer)
+			},
+			onStop = {
+				viewModel.onEvent(NowPlayingEvent.StopSleepTimer)
+			},
+			onDismiss = {
+				openSleepTimerDialog = false
+			}
+		)
+	}
+
 	Column (
 		modifier = Modifier
 			.background(majorColor)
 			.windowInsetsPadding(WindowInsets.navigationBars)
 			.fillMaxSize()
 	){
-		TopAppBar(
-			title = {},
-			navigationIcon = {
-				IconButton(
-					onClick = onBackClicked,
-				) {
-					Icon(
-						painter = painterResource(R.drawable.ic_arrow_back),
-						contentDescription = null
-					)
-				}
+		NowPlayingTopAppBar(
+			song = currentSong,
+			majorColor = majorColor,
+			minorColor = minorColor,
+			onBackClicked = onBackClicked,
+			onAddToPlaylistClicked = {
+				openAddToPlaylistBottomSheet = true
 			},
-			actions = {
-				IconButton(
-					onClick = {},
-				) {
-					Icon(
-						painter = painterResource(R.drawable.ic_more_vert),
-						contentDescription = null
-					)
+			onPlaybackSpeedClicked = {},
+			onEditTagClicked = {
+				currentSong?.let {
+					onEditTagClicked(it.id)
 				}
-			},
-			colors = TopAppBarDefaults.topAppBarColors(
-				containerColor = majorColor,
-				navigationIconContentColor = minorColor,
-				actionIconContentColor = minorColor
-			)
+			}
 		)
 		Column (
 			modifier = Modifier
@@ -323,7 +372,8 @@ fun NowPlayingScreen(
 			Spacer(Modifier.weight(1f))
 			Row (
 				modifier = Modifier
-					.fillMaxWidth(),
+					.fillMaxWidth()
+					.padding(vertical = 16.dp),
 				horizontalArrangement = Arrangement.SpaceBetween
 			){
 				IconButton(
@@ -359,7 +409,7 @@ fun NowPlayingScreen(
 					}
 					IconButton(
 						onClick = {
-
+							openSleepTimerDialog = true
 						}
 					) {
 						Icon(

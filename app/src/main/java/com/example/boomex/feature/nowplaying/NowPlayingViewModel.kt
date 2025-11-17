@@ -3,15 +3,20 @@ package com.example.boomex.feature.nowplaying
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.boomex.core.domain.model.PlayList
 import com.example.boomex.core.domain.model.RepeatMode
 import com.example.boomex.core.domain.model.Song
 import com.example.boomex.core.domain.repository.MusicRepository
 import com.example.boomex.core.domain.repository.PlayerRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -22,6 +27,9 @@ class NowPlayingViewModel @Inject constructor(
 ): ViewModel() {
 
 	private var currentGetFavoriteStateJob: Job? = null
+	private var sleepTimerJob: Job? = null
+
+	private val _sleepTimerState = MutableStateFlow(SleepTimerState())
 
 	val isPlaying = playerRepository.isPlaying()
 		.stateIn(
@@ -70,8 +78,16 @@ class NowPlayingViewModel @Inject constructor(
 			started = SharingStarted.WhileSubscribed(5_000),
 			initialValue = null
 		)
+	val playlists = musicRepository.getPlayLists()
+		.stateIn(
+			scope = viewModelScope,
+			started = SharingStarted.WhileSubscribed(5_000),
+			initialValue = listOf()
+		)
 
 	val isFavorite = mutableStateOf(false)
+
+	val sleepTimerState = _sleepTimerState.asStateFlow()
 
 	fun onEvent(event: NowPlayingEvent){
 		when(event) {
@@ -82,6 +98,23 @@ class NowPlayingViewModel @Inject constructor(
 			NowPlayingEvent.RepeatModeChange -> repeatModeChange()
 			is NowPlayingEvent.Seek -> seekTo(event.position)
 			NowPlayingEvent.Shuffle -> shuffle()
+			is NowPlayingEvent.AddNewPlaylist -> {
+				addNewPlaylist(event.name)
+			}
+			is NowPlayingEvent.AddToPlaylist -> {
+				addToPlaylist(event.song,event.playList)
+			}
+
+			is NowPlayingEvent.SleepTimerDurationChange -> {
+				_sleepTimerState.update {
+					it.copy(duration = event.duration)
+				}
+			}
+			NowPlayingEvent.StartSleepTimer -> {
+				startSleepTimer()
+				startSleepTimerCountDown()
+			}
+			NowPlayingEvent.StopSleepTimer -> stopSleepTimer()
 		}
 	}
 
@@ -133,6 +166,75 @@ class NowPlayingViewModel @Inject constructor(
 	private fun favoriteChange(song: Song){
 		viewModelScope.launch {
 			musicRepository.toggleFavorite(song)
+		}
+	}
+
+	private fun addToPlaylist(
+		song: Song,
+		playList: PlayList
+	) {
+		viewModelScope.launch {
+			musicRepository.addSongsToPlayList(
+				playList = playList,
+				songs = listOf(song),
+			)
+		}
+	}
+
+	private fun addNewPlaylist(
+		playListName: String
+	) {
+		viewModelScope.launch {
+			musicRepository.addPlayList(
+				playList = PlayList(
+					id = 0,
+					name = playListName,
+					albumId = 0,
+					songCount = 0
+				)
+			)
+		}
+	}
+
+	private fun startSleepTimer(){
+		sleepTimerJob?.cancel()
+
+		_sleepTimerState.update {
+			it.copy(isActive = true)
+		}
+
+		sleepTimerJob = viewModelScope.launch {
+			try {
+				delay(_sleepTimerState.value.duration)
+				playerRepository.playPause()
+				_sleepTimerState.update {
+					it.copy(isActive = false)
+				}
+			}catch (e: Exception){
+				_sleepTimerState.update {
+					it.copy(isActive = false)
+				}
+			}
+		}
+	}
+
+	private fun startSleepTimerCountDown(){
+		viewModelScope.launch {
+			var remaining = _sleepTimerState.value.duration
+			while (remaining > 0 && sleepTimerJob?.isActive == true){
+				delay(1000)
+				remaining -= 1000
+				_sleepTimerState.update {
+					it.copy(remaining = remaining)
+				}
+			}
+		}
+	}
+
+	private fun stopSleepTimer(){
+		sleepTimerJob?.cancel()
+		_sleepTimerState.update {
+			it.copy(isActive = false)
 		}
 	}
 }

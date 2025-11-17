@@ -93,8 +93,18 @@ fun BoomexNavHost(
 			)
 		){
 			NowPlayingScreen(
+				windowSizeClass = windowSizeClass,
 				onBackClicked = {
 					navController.navigateUp()
+				},
+				onNowPlayingQueueClicked = {
+
+				},
+				onEqualizerClicked = {
+
+				},
+				onEditTagClicked = {
+
 				}
 			)
 		}
