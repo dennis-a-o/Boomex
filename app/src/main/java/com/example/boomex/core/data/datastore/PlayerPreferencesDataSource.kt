@@ -4,12 +4,16 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.example.boomex.core.domain.model.PlaybackEffects
 import com.example.boomex.core.domain.model.PlaybackState
 import com.example.boomex.core.domain.model.RepeatMode
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Named
@@ -26,6 +30,8 @@ class PlayerPreferencesDataSource @Inject constructor(
 		val KEY_SHUFFLE = booleanPreferencesKey("shuffle_enabled")
 		val KEY_REPEAT = intPreferencesKey("repeat_mode")
 		val KEY_NOW_PLAYING_SONGS = stringPreferencesKey("now_playing_songs")
+		val KEY_PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
+		val KEY_PLAYBACK_PITCH = floatPreferencesKey("playback_pitch")
 	}
 
 	suspend fun savePlaybackState(
@@ -62,5 +68,23 @@ class PlayerPreferencesDataSource @Inject constructor(
 				emptyList()
 			}
 		)
+	}
+
+	suspend fun savePlaybackEffects(
+		playbackEffects: PlaybackEffects
+	){
+		playerDataStore.edit { prefs ->
+			prefs[KEY_PLAYBACK_SPEED] = playbackEffects.speed
+			prefs[KEY_PLAYBACK_PITCH] = playbackEffects.pitch
+		}
+	}
+
+	fun getPlaybackEffects(): Flow<PlaybackEffects> {
+		return playerDataStore.data.map { prefs ->
+			PlaybackEffects(
+				speed = prefs[KEY_PLAYBACK_SPEED] ?: 1f,
+				pitch = prefs[KEY_PLAYBACK_PITCH] ?: 1f
+			)
+		}
 	}
 }

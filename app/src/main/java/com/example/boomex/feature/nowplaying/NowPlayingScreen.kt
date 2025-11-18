@@ -67,6 +67,7 @@ import com.example.boomex.core.presentation.components.AddToPlaylistBottomSheet
 import com.example.boomex.core.presentation.components.NewPlayListDialog
 import com.example.boomex.core.presentation.util.UiUtil
 import com.example.boomex.feature.nowplaying.components.NowPlayingTopAppBar
+import com.example.boomex.feature.nowplaying.components.PlaybackEffectsDialog
 import com.example.boomex.feature.nowplaying.components.SleepTimerDialog
 import com.example.boomex.feature.songs.SongsEvent
 
@@ -89,6 +90,7 @@ fun NowPlayingScreen(
 	val playlists by viewModel.playlists.collectAsState()
 	val isFavorite by viewModel.isFavorite
 	val sleepTimerState by viewModel.sleepTimerState.collectAsState()
+	val playbackEffects by viewModel.playbackEffects.collectAsState()
 
 	val primaryColor = MaterialTheme.colorScheme.primary
 	val inverseColor = MaterialTheme.colorScheme.inversePrimary
@@ -120,6 +122,7 @@ fun NowPlayingScreen(
 	var openAddToPlaylistBottomSheet by remember { mutableStateOf(false) }
 	var openNewPlaylistDialog by remember { mutableStateOf(false) }
 	var openSleepTimerDialog by remember { mutableStateOf(false) }
+	var openPlaybackEffectsDialog by remember { mutableStateOf(false) }
 
 	if (openAddToPlaylistBottomSheet){
 		AddToPlaylistBottomSheet(
@@ -167,6 +170,18 @@ fun NowPlayingScreen(
 		)
 	}
 
+	if (openPlaybackEffectsDialog){
+		PlaybackEffectsDialog(
+			playbackEffects = playbackEffects,
+			onEvent = {
+				viewModel.onEvent(it)
+			},
+			onDismiss = {
+				openPlaybackEffectsDialog = false
+			}
+		)
+	}
+
 	Column (
 		modifier = Modifier
 			.background(majorColor)
@@ -181,7 +196,9 @@ fun NowPlayingScreen(
 			onAddToPlaylistClicked = {
 				openAddToPlaylistBottomSheet = true
 			},
-			onPlaybackSpeedClicked = {},
+			onPlaybackSpeedClicked = {
+				openPlaybackEffectsDialog = true
+			},
 			onEditTagClicked = {
 				currentSong?.let {
 					onEditTagClicked(it.id)
@@ -203,9 +220,15 @@ fun NowPlayingScreen(
 				},
 				contentDescription = null,
 				modifier = Modifier
-					.shadow(1.dp, RoundedCornerShape(16.dp))
+					.shadow(
+						elevation = 4.dp,
+						shape = RoundedCornerShape(
+							topStart = 64.dp,
+							bottomEnd = 64.dp
+						)
+					)
 					.size(250.dp)
-					.clip(RoundedCornerShape(16.dp)),
+					.clip(RoundedCornerShape(topStart = 64.dp, bottomEnd = 64.dp)),
 				error = painterResource(R.drawable.default_music_art),
 				contentScale = ContentScale.Crop
 			)

@@ -4,10 +4,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.boomex.core.domain.model.PlayList
+import com.example.boomex.core.domain.model.PlaybackEffects
 import com.example.boomex.core.domain.model.RepeatMode
 import com.example.boomex.core.domain.model.Song
 import com.example.boomex.core.domain.repository.MusicRepository
 import com.example.boomex.core.domain.repository.PlayerRepository
+import com.example.boomex.feature.nowplaying.models.SleepTimerState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -78,6 +80,14 @@ class NowPlayingViewModel @Inject constructor(
 			started = SharingStarted.WhileSubscribed(5_000),
 			initialValue = null
 		)
+
+	val playbackEffects = playerRepository.playbackEffects()
+		.stateIn(
+			scope = viewModelScope,
+			started = SharingStarted.WhileSubscribed(5_000),
+			initialValue = PlaybackEffects()
+		)
+
 	val playlists = musicRepository.getPlayLists()
 		.stateIn(
 			scope = viewModelScope,
@@ -115,6 +125,15 @@ class NowPlayingViewModel @Inject constructor(
 				startSleepTimerCountDown()
 			}
 			NowPlayingEvent.StopSleepTimer -> stopSleepTimer()
+			is NowPlayingEvent.PitchChange -> {
+				applyPlaybackEffect(playbackEffects.value.copy(pitch = event.pitch))
+			}
+			NowPlayingEvent.PlaybackEffectsReset -> {
+				applyPlaybackEffect(PlaybackEffects(1f,1f))
+			}
+			is NowPlayingEvent.SpeedChange -> {
+				applyPlaybackEffect(playbackEffects.value.copy(speed = event.speed))
+			}
 		}
 	}
 
@@ -235,6 +254,12 @@ class NowPlayingViewModel @Inject constructor(
 		sleepTimerJob?.cancel()
 		_sleepTimerState.update {
 			it.copy(isActive = false)
+		}
+	}
+
+	private fun applyPlaybackEffect(playbackEffects: PlaybackEffects){
+		viewModelScope.launch {
+			playerRepository.setPlaybackEffects(playbackEffects)
 		}
 	}
 }

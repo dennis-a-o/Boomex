@@ -95,7 +95,7 @@ fun NowPlayingTopAppBar(
 				DropdownMenuItem(
 					text = {
 						Text(
-							text = stringResource(R.string.playback_speed),
+							text = stringResource(R.string.playback_effects),
 							style = MaterialTheme.typography.bodyLarge,
 							color = minorColor
 						)

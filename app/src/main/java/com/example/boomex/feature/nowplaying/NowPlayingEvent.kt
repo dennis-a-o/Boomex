@@ -16,4 +16,7 @@ sealed class NowPlayingEvent {
 	data class SleepTimerDurationChange(val duration:Long): NowPlayingEvent()
 	data object StartSleepTimer: NowPlayingEvent()
 	data object StopSleepTimer: NowPlayingEvent()
+	data class SpeedChange(val speed: Float): NowPlayingEvent()
+	data class PitchChange(val pitch: Float): NowPlayingEvent()
+	data object PlaybackEffectsReset: NowPlayingEvent()
 }

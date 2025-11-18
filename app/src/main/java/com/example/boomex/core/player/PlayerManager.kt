@@ -4,11 +4,17 @@ import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.media.audiofx.BassBoost
+import android.media.audiofx.Equalizer
+import android.media.audiofx.LoudnessEnhancer
+import android.media.audiofx.Virtualizer
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
@@ -16,6 +22,7 @@ import androidx.media3.session.SessionToken
 import com.example.boomex.core.data.database.dao.SongDao
 import com.example.boomex.core.data.datastore.PlayerPreferencesDataSource
 import com.example.boomex.core.data.mappers.toSong
+import com.example.boomex.core.domain.model.PlaybackEffects
 import com.example.boomex.core.domain.model.PlaybackState
 import com.example.boomex.core.domain.model.RepeatMode
 import com.example.boomex.core.domain.model.Song
@@ -41,6 +48,13 @@ class PlayerManager @Inject constructor(
 	private lateinit var controllerFuture: ListenableFuture<MediaController>
 	private lateinit var controller: MediaController
 
+	private var audioSessionId = 0
+
+	private var equalizer: Equalizer? = null
+	private var bassBoost: BassBoost? = null
+	private var virtualizer: Virtualizer? = null
+	private var loudnessEnhancer: LoudnessEnhancer? = null
+
 	private val job = SupervisorJob()
 	private val playerManagerScope = CoroutineScope(Dispatchers.IO + job)
 
@@ -54,6 +68,7 @@ class PlayerManager @Inject constructor(
 	private val _repeatMode = MutableStateFlow(RepeatMode.ALL)
 	private val _shuffle = MutableStateFlow(false)
 	private val _currentSongBitmap = MutableStateFlow<Bitmap?>(null)
+	private val _playbackEffects = MutableStateFlow(PlaybackEffects())
 
 	val nowPlayingSongs = _nowPlayingSongs.asStateFlow()
 	val currentPosition = _currentPosition.asStateFlow()
@@ -62,6 +77,7 @@ class PlayerManager @Inject constructor(
 	val isPlaying = _isPlaying.asStateFlow()
 	val shuffle = _shuffle.asStateFlow()
 	val currentSongBitmap  = _currentSongBitmap.asStateFlow()
+	val playbackEffects = _playbackEffects.asStateFlow()
 
 	@OptIn(UnstableApi::class)
 	fun start(){
@@ -73,12 +89,15 @@ class PlayerManager @Inject constructor(
 					controller = controllerFuture.get()
 					initController()
 					restorePlaybackState()
+					initEqualizer()
+					observePlaybackParameters()
 				}
 			},
 			 MoreExecutors.directExecutor()
 		)
 	}
 
+	@OptIn(UnstableApi::class)
 	private fun initController(){
 		controller.addListener(object : Player.Listener{
 			override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
@@ -171,6 +190,42 @@ class PlayerManager @Inject constructor(
 		}
 	}
 
+	private fun initEqualizer(){
+		equalizer = Equalizer(0, audioSessionId)
+		bassBoost = BassBoost(0, audioSessionId)
+		virtualizer = Virtualizer(0, audioSessionId)
+		loudnessEnhancer =  LoudnessEnhancer(audioSessionId)
+
+		restoreEqualizerSettingAndObserve()
+	}
+
+	private fun restoreEqualizerSettingAndObserve(){
+		Log.d("No of Bands","${equalizer?.numberOfBands}")
+		Log.d("Current presents","${equalizer?.currentPreset}")
+	}
+
+	private fun observePlaybackParameters(){
+		playerManagerScope.launch {
+			playerPreferences.getPlaybackEffects()
+				.collect { playbackEffects ->
+					_playbackEffects.value = playbackEffects
+
+					withContext(Dispatchers.Main) {
+						controller.playbackParameters = PlaybackParameters(
+							playbackEffects.speed,
+							playbackEffects.pitch
+						)
+					}
+				}
+		}
+	}
+
+	suspend fun setPlaybackEffects(
+		playbackEffects: PlaybackEffects
+	){
+		playerPreferences.savePlaybackEffects(playbackEffects)
+	}
+
 	fun pause(){
 		controller.pause()
 		_isPlaying.value = false
@@ -223,6 +278,10 @@ class PlayerManager @Inject constructor(
 	}
 
 	fun shuffle(){
+		Equalizer(1, audioSessionId).apply {
+			enabled = true
+		}
+
 		if(_shuffle.value){
 			_shuffle.value = false
 			_nowPlayingSongs.value.sortBy { it.title }
@@ -297,6 +356,11 @@ class PlayerManager @Inject constructor(
 		_nowPlayingSongs.value = mutableListOf<Song>()
 	}
 
+	fun setAudioSessionId(id: Int){
+		audioSessionId = id
+		Log.d("EQ","$id")
+	}
+
 	fun finish(){
 		playerManagerScope.launch {
 			playerPreferences.savePlaybackState(
@@ -309,6 +373,13 @@ class PlayerManager @Inject constructor(
 				)
 			)
 		}
+
+		equalizer?.apply {
+			enabled = false
+			release()
+		}
+
+		equalizer = null
 
 		controllerFuture.let {
 			MediaController.releaseFuture(it)

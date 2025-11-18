@@ -1,4 +1,4 @@
-package com.example.boomex.feature.nowplaying
+package com.example.boomex.feature.nowplaying.models
 
 data class SleepTimerState(
 	val isActive: Boolean = false,

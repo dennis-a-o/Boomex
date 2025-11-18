@@ -24,7 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.boomex.R
 import com.example.boomex.core.presentation.util.UiUtil
-import com.example.boomex.feature.nowplaying.SleepTimerState
+import com.example.boomex.feature.nowplaying.models.SleepTimerState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

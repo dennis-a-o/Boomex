@@ -11,6 +11,8 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsCollector
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
@@ -132,6 +134,18 @@ class PlayerService: MediaSessionService() {
 				.setMediaButtonPreferences(customLayout)
 				.build()
 		}
+
+		player.addAnalyticsListener(
+			object :AnalyticsListener{
+				override fun onAudioSessionIdChanged(
+					eventTime: AnalyticsListener.EventTime,
+					audioSessionId: Int
+				) {
+					super.onAudioSessionIdChanged(eventTime, audioSessionId)
+					playerManager.setAudioSessionId(audioSessionId)
+				}
+			}
+		)
 	}
 
 	private fun updateFavoriteButton(){

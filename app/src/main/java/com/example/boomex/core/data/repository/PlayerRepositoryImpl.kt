@@ -1,7 +1,7 @@
 package com.example.boomex.core.data.repository
 
 import android.graphics.Bitmap
-import android.util.Log
+import com.example.boomex.core.domain.model.PlaybackEffects
 import com.example.boomex.core.domain.model.RepeatMode
 import com.example.boomex.core.domain.model.Song
 import com.example.boomex.core.domain.repository.PlayerRepository
@@ -68,6 +68,10 @@ class PlayerRepositoryImpl @Inject constructor(
 		mediaSyncManager.stopPeriodicSync()
 	}
 
+	override suspend fun setPlaybackEffects(playbackEffects: PlaybackEffects) {
+		playerManager.setPlaybackEffects(playbackEffects)
+	}
+
 	override fun nowPlayingSongs(): Flow<List<Song>> = playerManager.nowPlayingSongs
 
 	override fun currentPosition(): Flow<Long> = playerManager.currentPosition
@@ -81,4 +85,6 @@ class PlayerRepositoryImpl @Inject constructor(
 	override fun isShuffle(): Flow<Boolean> = playerManager.shuffle
 
 	override fun currentSongBitmap(): Flow<Bitmap?> = playerManager.currentSongBitmap
+
+	override fun playbackEffects(): Flow<PlaybackEffects> = playerManager.playbackEffects
 }
