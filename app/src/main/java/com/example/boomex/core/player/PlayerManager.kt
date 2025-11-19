@@ -10,7 +10,6 @@ import android.media.audiofx.LoudnessEnhancer
 import android.media.audiofx.Virtualizer
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -20,6 +19,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.example.boomex.core.data.database.dao.SongDao
+import com.example.boomex.core.data.datastore.EqualizerPreferenceDataSource
 import com.example.boomex.core.data.datastore.PlayerPreferencesDataSource
 import com.example.boomex.core.data.mappers.toSong
 import com.example.boomex.core.domain.model.PlaybackEffects
@@ -43,6 +43,7 @@ import javax.inject.Singleton
 class PlayerManager @Inject constructor(
 	private val context: Context,
 	private val playerPreferences: PlayerPreferencesDataSource,
+	private val equalizerPreferences: EqualizerPreferenceDataSource,
 	private val songDao: SongDao
 ) {
 	private lateinit var controllerFuture: ListenableFuture<MediaController>
@@ -200,8 +201,26 @@ class PlayerManager @Inject constructor(
 	}
 
 	private fun restoreEqualizerSettingAndObserve(){
-		Log.d("No of Bands","${equalizer?.numberOfBands}")
-		Log.d("Current presents","${equalizer?.currentPreset}")
+		playerManagerScope.launch {
+			equalizerPreferences.getEqualizerConfig().collect { equalizerConfig ->
+				withContext(Dispatchers.Main){
+					equalizer?.setEnabled(equalizerConfig.enabled)
+					bassBoost?.setEnabled(equalizerConfig.enabled)
+					virtualizer?.setEnabled(equalizerConfig.enabled)
+					loudnessEnhancer?.setEnabled(equalizerConfig.enabled)
+
+					bassBoost?.setStrength(equalizerConfig.bassStrength)
+					virtualizer?.setStrength(equalizerConfig.virtualizerStrength)
+					loudnessEnhancer?.setTargetGain(equalizerConfig.loudnessLevel)
+
+					equalizer?.setBandLevel(0,equalizerConfig.band1)
+					equalizer?.setBandLevel(1,equalizerConfig.band2)
+					equalizer?.setBandLevel(2,equalizerConfig.band3)
+					equalizer?.setBandLevel(3,equalizerConfig.band4)
+					equalizer?.setBandLevel(4,equalizerConfig.band5)
+				}
+			}
+		}
 	}
 
 	private fun observePlaybackParameters(){
@@ -278,10 +297,6 @@ class PlayerManager @Inject constructor(
 	}
 
 	fun shuffle(){
-		Equalizer(1, audioSessionId).apply {
-			enabled = true
-		}
-
 		if(_shuffle.value){
 			_shuffle.value = false
 			_nowPlayingSongs.value.sortBy { it.title }
@@ -358,7 +373,33 @@ class PlayerManager @Inject constructor(
 
 	fun setAudioSessionId(id: Int){
 		audioSessionId = id
-		Log.d("EQ","$id")
+	}
+
+	fun releaseEqualizer(){
+		equalizer?.apply {
+			enabled = false
+			release()
+		}
+
+		bassBoost?.apply {
+			enabled = false
+			release()
+		}
+
+		virtualizer?.apply {
+			enabled = false
+			release()
+		}
+
+		loudnessEnhancer?.apply {
+			enabled = false
+			release()
+		}
+
+		equalizer = null
+		bassBoost = null
+		virtualizer = null
+		loudnessEnhancer = null
 	}
 
 	fun finish(){
@@ -374,12 +415,7 @@ class PlayerManager @Inject constructor(
 			)
 		}
 
-		equalizer?.apply {
-			enabled = false
-			release()
-		}
-
-		equalizer = null
+		releaseEqualizer()
 
 		controllerFuture.let {
 			MediaController.releaseFuture(it)

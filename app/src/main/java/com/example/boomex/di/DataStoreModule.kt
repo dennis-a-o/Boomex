@@ -55,4 +55,21 @@ object DataStoreModule {
 			}
 		)
 	}
+
+	@Provides
+	@Singleton
+	@Named("equalizer")
+	fun providesEqualizerPreferences(
+		@ApplicationContext context: Context
+	): DataStore<Preferences>{
+		return PreferenceDataStoreFactory.create(
+			corruptionHandler = ReplaceFileCorruptionHandler{
+				emptyPreferences()
+			},
+			scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+			produceFile = {
+				File(context.filesDir, "equalizer.preferences_pb")
+			}
+		)
+	}
 }
