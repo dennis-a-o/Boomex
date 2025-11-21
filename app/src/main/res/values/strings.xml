@@ -50,4 +50,13 @@
     <string name="speed">Speed</string>
     <string name="pitch">Pitch</string>
     <string name="reset">Reset</string>
+    <string name="enabled">Enabled</string>
+    <string name="f_60_hz">60 Hz</string>
+    <string name="f_230_hz">230 Hz</string>
+    <string name="f_910_hz">910 Hz</string>
+    <string name="f_3_6_khz">3.6 kHz</string>
+    <string name="f_14_khz">14 kHz</string>
+    <string name="virtualizer">Virtualizer</string>
+    <string name="bass_booster">BassBooster</string>
+    <string name="loudness">Loudness</string>
 </resources>

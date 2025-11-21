@@ -33,4 +33,7 @@ sealed interface Route {
 	@Serializable
 	data class PlaylistDetail(val id: Long): Route
 
+	@Serializable
+	data object Equalizer: Route
+
 }

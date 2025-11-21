@@ -420,9 +420,7 @@ fun NowPlayingScreen(
 				}
 				Row {
 					IconButton(
-						onClick = {
-
-						}
+						onClick = onNowPlayingQueueClicked
 					) {
 						Icon(
 							painter = painterResource(R.drawable.ic_queue_music),
@@ -442,9 +440,7 @@ fun NowPlayingScreen(
 						)
 					}
 					IconButton(
-						onClick = {
-
-						}
+						onClick = onEqualizerClicked
 					) {
 						Icon(
 							painter = painterResource(R.drawable.ic_tune),

@@ -20,6 +20,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import com.example.boomex.app.presentation.BoomexAppState
 import com.example.boomex.core.presentation.WindowSizeClass
+import com.example.boomex.feature.equalizer.presentation.EqualizerScreen
 import com.example.boomex.feature.nowplaying.NowPlayingScreen
 import com.example.boomex.feature.songs.SongsScreen
 
@@ -101,10 +102,18 @@ fun BoomexNavHost(
 
 				},
 				onEqualizerClicked = {
-
+					navController.navigate(Route.Equalizer)
 				},
 				onEditTagClicked = {
 
+				}
+			)
+		}
+
+		composable<Route.Equalizer> {
+			EqualizerScreen(
+				onBackClicked = {
+					navController.navigateUp()
 				}
 			)
 		}
