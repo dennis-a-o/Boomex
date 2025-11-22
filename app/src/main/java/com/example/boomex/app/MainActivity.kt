@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.view.WindowCompat
 import com.example.boomex.app.presentation.BoomexApp
 import com.example.boomex.app.presentation.rememberBoomexAppState
 import com.example.boomex.core.domain.repository.PlayerRepository
@@ -22,11 +23,10 @@ class MainActivity : ComponentActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		enableEdgeToEdge()
+		WindowCompat.enableEdgeToEdge(window)
 
 		setContent {
 			val darkTheme = isSystemInDarkTheme()
-
-			window.navigationBarColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.05f).toArgb()
 
 			val appState = rememberBoomexAppState(
 				playerRepository = playerRepository

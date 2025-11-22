@@ -1,5 +1,6 @@
 package com.example.boomex.feature.nowplaying.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -15,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -50,6 +53,18 @@ fun NowPlayingTopAppBar(
 
 	TopAppBar(
 		title = {},
+		modifier = Modifier
+			.background(
+				Brush.verticalGradient(
+					colorStops = arrayOf(
+						0.5f to majorColor,
+						0.8f to majorColor.copy(alpha = 0.7f),
+						1.0f to majorColor.copy(alpha = 0.4f),
+					),
+					startY = Float.POSITIVE_INFINITY,
+					endY = 0f
+				)
+			),
 		navigationIcon = {
 			IconButton(
 				onClick = onBackClicked,
@@ -134,7 +149,7 @@ fun NowPlayingTopAppBar(
 			}
 		},
 		colors = TopAppBarDefaults.topAppBarColors(
-			containerColor = majorColor,
+			containerColor = Color.Transparent,
 			navigationIconContentColor = minorColor,
 			actionIconContentColor = minorColor
 		)

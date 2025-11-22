@@ -119,6 +119,34 @@ fun BoomexApp(
 			containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
 			contentColor = MaterialTheme.colorScheme.onBackground,
 			contentWindowInsets = WindowInsets(),
+			bottomBar = {
+				if (
+					!(appState.currentDestination?.hasRoute(Route.NowPlaying::class) ?: false) &&
+					windowSizeClass != WindowSizeClass.Compact
+				) {
+					currentSong?.let {
+						BoomexMinPlayer(
+							song = it,
+							currentSongProgress = currentSongProgress,
+							isPLaying = isPlaying,
+							modifier = Modifier
+								.background(
+									MaterialTheme.colorScheme.surface,
+									RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+								)
+								.windowInsetsPadding(
+									insets = if (topDestination != null) {
+										WindowInsets()
+									} else {
+										WindowInsets.navigationBars
+									}
+								),
+							onClick = { appState.navController.navigate(Route.NowPlaying) },
+							onPlayPause = { appState.onPlayPause() }
+						)
+					}
+				}
+			}
 		) { paddingValues ->
 			BoomexNavHost(
 				appState = appState,
