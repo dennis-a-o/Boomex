@@ -64,6 +64,18 @@ class PlayerRepositoryImpl @Inject constructor(
 		playerManager.clearPlayListQueue()
 	}
 
+	override fun reorder(to: Int, from: Int) {
+		playerManager.reorder(to,from)
+	}
+
+	override fun removeFromQueue(song: Song) {
+		playerManager.removeFromQueue(song)
+	}
+
+	override fun playSong(song: Song) {
+		playerManager.playSong(song)
+	}
+
 	override fun stopPlayer() {
 		mediaSyncManager.stopPeriodicSync()
 	}

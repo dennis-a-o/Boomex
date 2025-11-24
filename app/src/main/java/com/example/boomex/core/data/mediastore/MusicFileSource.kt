@@ -1,6 +1,7 @@
 package com.example.boomex.core.data.mediastore
 
 import android.content.Context
+import android.media.MediaMetadataRetriever
 import android.provider.MediaStore
 import com.example.boomex.core.domain.model.Song
 import kotlinx.coroutines.Dispatchers
@@ -89,7 +90,7 @@ class MusicFileSource @Inject constructor(
 								bitrate = 0L,
 								year = year,
 								size = size,
-								lastModified = dateModified,
+								lastModified = (dateModified * 1000),//convert dateModified from seconds to milliseconds
 								fileName = fileName
 							)
 						)

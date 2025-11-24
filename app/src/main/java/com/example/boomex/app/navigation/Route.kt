@@ -19,6 +19,9 @@ sealed interface Route {
 	data object NowPlaying: Route
 
 	@Serializable
+	data object NowPlayingQueue: Route
+
+	@Serializable
 	data object Settings: Route
 
 	@Serializable

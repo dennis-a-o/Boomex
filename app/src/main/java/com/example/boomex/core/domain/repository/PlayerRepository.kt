@@ -17,6 +17,9 @@ interface PlayerRepository {
 	fun addToQueue(vararg song: Song)
 	fun setPlayListSongs(songs:List<Song>,startPosition: Int)
 	fun clearPlayListQueue()
+	fun reorder(to: Int, from: Int)
+	fun removeFromQueue(song: Song)
+	fun playSong(song: Song)
 	fun stopPlayer()
 	suspend fun setPlaybackEffects(playbackEffects: PlaybackEffects)
 	fun nowPlayingSongs(): Flow<List<Song>>

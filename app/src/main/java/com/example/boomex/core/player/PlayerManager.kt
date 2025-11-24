@@ -13,6 +13,7 @@ import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -34,6 +35,7 @@ import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -62,7 +64,7 @@ class PlayerManager @Inject constructor(
 	private var previousPlayerState = Player.STATE_IDLE
 	private var isPlayerStateEndedHandled = false
 
-	private val _nowPlayingSongs = MutableStateFlow(mutableListOf<Song>())
+	private val _nowPlayingSongs = MutableStateFlow(listOf<Song>())
 	private val _currentPosition = MutableStateFlow(0L)
 	private val _currentSong = MutableStateFlow<Song?>(null)
 	private val _isPlaying = MutableStateFlow(false)
@@ -101,6 +103,10 @@ class PlayerManager @Inject constructor(
 	@OptIn(UnstableApi::class)
 	private fun initController(){
 		controller.addListener(object : Player.Listener{
+			override fun onPlayerError(error: PlaybackException) {
+				super.onPlayerError(error)
+				nextSong()
+			}
 			override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
 				val artData = mediaMetadata.artworkData
 				artData?.let {
@@ -186,7 +192,7 @@ class PlayerManager @Inject constructor(
 					}
 				}
 
-				_nowPlayingSongs.value.addAll(songs)
+				_nowPlayingSongs.value +=  songs
 			}
 		}
 	}
@@ -299,7 +305,7 @@ class PlayerManager @Inject constructor(
 	fun shuffle(){
 		if(_shuffle.value){
 			_shuffle.value = false
-			_nowPlayingSongs.value.sortBy { it.title }
+			_nowPlayingSongs.value = _nowPlayingSongs.value.sortedBy { it.title }
 		}else{
 			_shuffle.value = true
 			_nowPlayingSongs.value = _nowPlayingSongs.value.shuffled().toMutableList()
@@ -356,7 +362,9 @@ class PlayerManager @Inject constructor(
 		val currentSongIndex = _nowPlayingSongs.value.indexOf(_currentSong.value)
 		val addIndex = (currentSongIndex + 1) % _nowPlayingSongs.value.size
 
-		_nowPlayingSongs.value.addAll(addIndex, song.toList())
+		_nowPlayingSongs.value = _nowPlayingSongs.value.toMutableList().apply {
+			addAll(addIndex, song.toList())
+		}.toList()
 	}
 
 	fun prepare(song: Song){
@@ -368,11 +376,30 @@ class PlayerManager @Inject constructor(
 	}
 
 	fun clearPlayListQueue(){
-		_nowPlayingSongs.value = mutableListOf<Song>()
+		_nowPlayingSongs.value = emptyList()
+		_currentSong.value = null
+		controller.stop()
+		controller.clearMediaItems()
 	}
 
 	fun setAudioSessionId(id: Int){
 		audioSessionId = id
+	}
+
+	fun reorder(to: Int,from: Int){
+		_nowPlayingSongs.value = _nowPlayingSongs.value.toMutableList().apply {
+			add(to,removeAt(from))
+		}.toList()
+	}
+
+	fun removeFromQueue(song: Song){
+		_nowPlayingSongs.value = _nowPlayingSongs.value - song
+	}
+
+	fun playSong(song: Song){
+		_currentSong.value = song
+		prepare(song)
+		controller.play()
 	}
 
 	fun releaseEqualizer(){

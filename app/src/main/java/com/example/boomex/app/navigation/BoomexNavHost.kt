@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.multidex.BuildConfig
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
@@ -22,6 +21,7 @@ import com.example.boomex.app.presentation.BoomexAppState
 import com.example.boomex.core.presentation.WindowSizeClass
 import com.example.boomex.feature.equalizer.presentation.EqualizerScreen
 import com.example.boomex.feature.nowplaying.NowPlayingScreen
+import com.example.boomex.feature.nowplayingqueue.NowPlayingQueueScreen
 import com.example.boomex.feature.songs.SongsScreen
 
 @Composable
@@ -99,13 +99,24 @@ fun BoomexNavHost(
 					navController.navigateUp()
 				},
 				onNowPlayingQueueClicked = {
-
+					navController.navigate(Route.NowPlayingQueue)
 				},
 				onEqualizerClicked = {
 					navController.navigate(Route.Equalizer)
 				},
 				onEditTagClicked = {
 
+				}
+			)
+		}
+
+		composable<Route.NowPlayingQueue>{
+			NowPlayingQueueScreen(
+				onBackClicked = {
+					navController.navigateUp()
+				},
+				onQueueCleared = {
+					navController.popBackStack(Route.Songs, false)
 				}
 			)
 		}

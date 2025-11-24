@@ -129,6 +129,8 @@ dependencies {
 	implementation(libs.androidx.test.core)
 	implementation(libs.androidx.compose.material3.adaptive.navigationSuite)
 	implementation(libs.google.accompanist.adaptive)
+	
+	implementation(libs.reorderable)
 
 	testImplementation(libs.junit)
 	androidTestImplementation(libs.androidx.junit)
