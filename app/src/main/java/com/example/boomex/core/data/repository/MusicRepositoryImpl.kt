@@ -1,14 +1,14 @@
 package com.example.boomex.core.data.repository
 
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
+import android.os.Build
 import android.provider.MediaStore
-import android.util.Log
 import androidx.room.RoomRawQuery
 import com.example.boomex.core.data.database.dao.PlayListDao
 import com.example.boomex.core.data.database.dao.PlayListSongDao
 import com.example.boomex.core.data.database.dao.SongDao
-import com.example.boomex.core.data.database.model.PlayListSongEntity
 import com.example.boomex.core.data.mappers.toPlayList
 import com.example.boomex.core.data.mappers.toPlayListEntity
 import com.example.boomex.core.data.mappers.toPlayListSongEntity
@@ -22,10 +22,10 @@ import com.example.boomex.core.domain.model.ArtistSortColumn
 import com.example.boomex.core.domain.model.PlayList
 import com.example.boomex.core.domain.model.PlayListSong
 import com.example.boomex.core.domain.model.Song
+import com.example.boomex.core.domain.model.SongMetaData
 import com.example.boomex.core.domain.model.SongSortColumn
 import com.example.boomex.core.domain.model.SortOrder
 import com.example.boomex.core.domain.repository.MusicRepository
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -53,6 +53,10 @@ class MusicRepositoryImpl @Inject constructor(
 		}
 
 		songDao.insertSongs(songs.map { it.toSongEntity() })
+	}
+
+	override suspend fun getSong(songId: Long): Song? {
+		return songDao.getSong(songId)?.toSong()
 	}
 
 	override fun getSongs(
@@ -283,6 +287,28 @@ class MusicRepositoryImpl @Inject constructor(
 				)
 			}
 		}
+	}
+
+	override suspend fun updateSongMetaData(
+		songMetaData: SongMetaData
+	){
+		val collection = if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q){
+			MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
+		}else{
+			MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+		}
+
+		val values = ContentValues().apply {
+			put(MediaStore.Audio.AudioColumns.TITLE, songMetaData.title)
+			put(MediaStore.Audio.AudioColumns.ARTIST, songMetaData.artist)
+			put(MediaStore.Audio.AudioColumns.ALBUM, songMetaData.album)
+			put(MediaStore.Audio.AudioColumns.YEAR, songMetaData.year)
+		}
+
+		val where =  "${MediaStore.Audio.AudioColumns._ID} = ?"
+		val selectionArgs = arrayOf("${songMetaData.song.id}")
+
+		context.contentResolver.update(collection, values, where,selectionArgs)
 	}
 
 	override suspend fun deleteSongs(songs: List<Song>) {

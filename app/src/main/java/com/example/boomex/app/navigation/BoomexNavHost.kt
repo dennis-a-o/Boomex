@@ -23,6 +23,7 @@ import com.example.boomex.feature.equalizer.presentation.EqualizerScreen
 import com.example.boomex.feature.nowplaying.NowPlayingScreen
 import com.example.boomex.feature.nowplayingqueue.NowPlayingQueueScreen
 import com.example.boomex.feature.songs.SongsScreen
+import com.example.boomex.feature.tageditor.TagEditorScreen
 
 @Composable
 fun BoomexNavHost(
@@ -45,6 +46,9 @@ fun BoomexNavHost(
 				},
 				onSettingsClicked = {
 
+				},
+				onEditTagClicked = {
+					navController.navigate(Route.TagEditor(it))
 				}
 			)
 		}
@@ -105,7 +109,7 @@ fun BoomexNavHost(
 					navController.navigate(Route.Equalizer)
 				},
 				onEditTagClicked = {
-
+					navController.navigate(Route.TagEditor(it))
 				}
 			)
 		}
@@ -123,6 +127,14 @@ fun BoomexNavHost(
 
 		composable<Route.Equalizer> {
 			EqualizerScreen(
+				onBackClicked = {
+					navController.navigateUp()
+				}
+			)
+		}
+
+		composable <Route.TagEditor>{
+			TagEditorScreen(
 				onBackClicked = {
 					navController.navigateUp()
 				}

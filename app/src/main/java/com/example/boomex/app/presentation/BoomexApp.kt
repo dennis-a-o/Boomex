@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import com.example.boomex.app.navigation.BoomexBottomBar
 import com.example.boomex.app.navigation.BoomexNavHost
@@ -64,9 +65,7 @@ fun BoomexApp(
 									RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
 								)
 						) {
-							if (!(appState.currentDestination?.hasRoute(Route.NowPlaying::class)
-									?: false)
-							) {
+							if (!excludedFromMiniPlayer(appState.currentDestination)) {
 								currentSong?.let {
 									BoomexMinPlayer(
 										song = it,
@@ -121,7 +120,7 @@ fun BoomexApp(
 			contentWindowInsets = WindowInsets(),
 			bottomBar = {
 				if (
-					!(appState.currentDestination?.hasRoute(Route.NowPlaying::class) ?: false) &&
+					!excludedFromMiniPlayer(appState.currentDestination) &&
 					windowSizeClass != WindowSizeClass.Compact
 				) {
 					currentSong?.let {
@@ -156,4 +155,12 @@ fun BoomexApp(
 			)
 		}
 	}
+}
+
+@Composable
+private fun excludedFromMiniPlayer( currentDestination: NavDestination?): Boolean{
+
+	return currentDestination?.hasRoute(Route.NowPlaying::class) ?: false ||
+	currentDestination?.hasRoute(Route.TagEditor::class) ?: false ||
+	currentDestination?.hasRoute(Route.Settings::class) ?: false
 }

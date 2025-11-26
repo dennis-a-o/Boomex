@@ -25,7 +25,7 @@ sealed interface Route {
 	data object Settings: Route
 
 	@Serializable
-	data class EditTag(val songId: Long): Route
+	data class TagEditor(val songId: Long): Route
 
 	@Serializable
 	data class AlbumDetail(val id: Long): Route

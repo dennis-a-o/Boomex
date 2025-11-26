@@ -1,7 +1,6 @@
 package com.example.boomex.core.data.mediastore
 
 import android.content.Context
-import android.media.MediaMetadataRetriever
 import android.provider.MediaStore
 import com.example.boomex.core.domain.model.Song
 import kotlinx.coroutines.Dispatchers

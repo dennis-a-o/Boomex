@@ -7,6 +7,7 @@ import com.example.boomex.core.domain.model.ArtistSortColumn
 import com.example.boomex.core.domain.model.PlayList
 import com.example.boomex.core.domain.model.PlayListSong
 import com.example.boomex.core.domain.model.Song
+import com.example.boomex.core.domain.model.SongMetaData
 import com.example.boomex.core.domain.model.SongSortColumn
 import com.example.boomex.core.domain.model.SortOrder
 import kotlinx.coroutines.flow.Flow
@@ -36,5 +37,7 @@ interface MusicRepository {
 	suspend fun deleteSongs(songs: List<Song>)
 	suspend fun getOrCreateFavoritePlaylist(name: String = "Favorites"): PlayList?
 	suspend fun toggleFavorite(song: Song)
+	suspend fun getSong(songId: Long): Song?
+	suspend fun updateSongMetaData(songMetaData: SongMetaData)
 }
 

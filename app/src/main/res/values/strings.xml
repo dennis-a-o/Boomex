@@ -59,4 +59,8 @@
     <string name="virtualizer">Virtualizer</string>
     <string name="bass_booster">BassBooster</string>
     <string name="loudness">Loudness</string>
+    <string name="save">Save</string>
+    <string name="title">Title</string>
+    <string name="artist">Artist</string>
+    <string name="album">Album</string>
 </resources>

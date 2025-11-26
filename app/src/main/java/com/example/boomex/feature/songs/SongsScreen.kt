@@ -38,6 +38,7 @@ fun SongsScreen(
 	viewModel: SongsViewModel = hiltViewModel(),
 	onSearchClicked: (SearchType) -> Unit,
 	onSettingsClicked: () -> Unit,
+	onEditTagClicked: (Long) -> Unit
 ) {
 	val songs by viewModel.songs.collectAsState()
 	val state by viewModel.songsState.collectAsState()
@@ -143,8 +144,8 @@ fun SongsScreen(
 					onShare = { song ->
 						viewModel.onEvent(SongsEvent.Share(song, context))
 					},
-					onEditTag = {
-
+					onEditTag = { song ->
+						onEditTagClicked(song.id)
 					},
 					onEvent = { event ->
 						viewModel.onEvent(event)
