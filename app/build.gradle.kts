@@ -91,6 +91,7 @@ dependencies {
 	implementation(libs.datastore.preferences.core)
 
 	implementation(libs.androidx.core.splashscreen)
+	implementation(libs.androidx.material3)
 	//implementation(libs.androidx.glance.appwidget)
 
 	ksp(libs.androidx.room.compiler)

@@ -1,8 +1,8 @@
 package com.example.boomex.core.presentation
 
-enum class SearchType {
-	Songs,
-	Artists,
-	Albums,
-	Playlists
+enum class SearchType(val value:String) {
+	SONGS("Songs"),
+	ARTISTS("Artists"),
+	ALBUMS("Albums"),
+	PLAYLISTS("Playlists")
 }

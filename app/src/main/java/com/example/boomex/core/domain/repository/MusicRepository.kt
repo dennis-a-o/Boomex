@@ -39,5 +39,6 @@ interface MusicRepository {
 	suspend fun toggleFavorite(song: Song)
 	suspend fun getSong(songId: Long): Song?
 	suspend fun updateSongMetaData(songMetaData: SongMetaData)
+	fun searchPlaylists(query: String): Flow<List<PlayList>>
 }
 

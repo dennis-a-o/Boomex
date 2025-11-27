@@ -22,6 +22,7 @@ import com.example.boomex.core.presentation.WindowSizeClass
 import com.example.boomex.feature.equalizer.presentation.EqualizerScreen
 import com.example.boomex.feature.nowplaying.NowPlayingScreen
 import com.example.boomex.feature.nowplayingqueue.NowPlayingQueueScreen
+import com.example.boomex.feature.search.SearchScreen
 import com.example.boomex.feature.songs.SongsScreen
 import com.example.boomex.feature.tageditor.TagEditorScreen
 
@@ -42,7 +43,7 @@ fun BoomexNavHost(
 		composable<Route.Songs> {
 			SongsScreen(
 				onSearchClicked = {
-
+					navController.navigate(Route.Search(it.name))
 				},
 				onSettingsClicked = {
 
@@ -137,6 +138,23 @@ fun BoomexNavHost(
 			TagEditorScreen(
 				onBackClicked = {
 					navController.navigateUp()
+				}
+			)
+		}
+
+		composable <Route.Search>{
+			SearchScreen(
+				onBackClicked = {
+					navController.navigateUp()
+				},
+				onAlbumClicked = {
+
+				},
+				onArtistClicked = {
+
+				},
+				onPlaylistClicked = {
+
 				}
 			)
 		}

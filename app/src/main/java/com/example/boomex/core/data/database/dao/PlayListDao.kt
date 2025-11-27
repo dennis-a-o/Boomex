@@ -26,6 +26,22 @@ interface PlayListDao {
 	""")
 	fun getAllPlayList(): Flow<List<PlayListEntity>>
 
+	@Query("""
+		SELECT
+		 	playList.id,
+			playList.name AS name,
+			songs.albumId,
+			COUNT(playListSong.id) AS songCount,
+			playList.createdAt
+		FROM playList
+		LEFT JOIN playListSong ON playList.id = playListSong.playListId
+		LEFT JOIN songs ON playListSong.songId = songs.id
+		WHERE playList.name LIKE '%' || :query || '%'
+		GROUP BY playList.id
+		ORDER BY playList.id
+	""")
+	fun searchPlayList(query: String): Flow<List<PlayListEntity>>
+
 	@Query("SELECT * FROM playList WHERE name = :name")
 	suspend fun getPlayListByName(name:String): PlayListEntity?
 

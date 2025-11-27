@@ -161,6 +161,12 @@ class MusicRepositoryImpl @Inject constructor(
 		return songDao.searchArtist(query)
 	}
 
+	override fun searchPlaylists(query: String): Flow<List<PlayList>>{
+		return playListDao.searchPlayList(query).map {entities ->
+			entities.map { it.toPlayList() }
+		}
+	}
+
 	override suspend fun addPlayList(playList: PlayList) {
 		playListDao.createPlayList(playList.toPlayListEntity())
 	}

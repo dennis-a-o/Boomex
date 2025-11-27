@@ -1,5 +1,6 @@
 package com.example.boomex.app.navigation
 
+import com.example.boomex.core.presentation.SearchType
 import kotlinx.serialization.Serializable
 
 sealed interface Route {
@@ -26,6 +27,9 @@ sealed interface Route {
 
 	@Serializable
 	data class TagEditor(val songId: Long): Route
+
+	@Serializable
+	data class Search(val searchType: String): Route
 
 	@Serializable
 	data class AlbumDetail(val id: Long): Route

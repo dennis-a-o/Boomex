@@ -28,6 +28,7 @@ import com.example.boomex.core.presentation.WindowSizeClass
 import com.example.boomex.core.presentation.components.AddToPlaylistBottomSheet
 import com.example.boomex.core.presentation.components.NewPlayListDialog
 import com.example.boomex.core.presentation.components.SongDetailsDialog
+import com.example.boomex.feature.search.SearchEvent
 import com.example.boomex.feature.songs.components.SongItem
 import com.example.boomex.feature.songs.components.SongsSelectTopAppBar
 import com.example.boomex.feature.songs.components.SongsTopAppBar
@@ -128,7 +129,7 @@ fun SongsScreen(
 				onEvent = {
 					viewModel.onEvent(it)
 				},
-				onSearchClicked = { onSearchClicked(SearchType.Songs) },
+				onSearchClicked = { onSearchClicked(SearchType.SONGS) },
 				onSettingClicked = onSettingsClicked
 			)
 		}
