@@ -30,8 +30,8 @@ interface SongDao {
 	""")
 	fun searchSongs(query: String): Flow<List<SongEntity>>
 
-	@RawQuery
-	fun getAllAlbums(query: RoomRawQuery): List<Album>
+	@RawQuery(observedEntities = [SongEntity::class])
+	fun getAllAlbums(query: RoomRawQuery): Flow<List<Album>>
 
 	@Query("""
 		SELECT 
@@ -47,8 +47,8 @@ interface SongDao {
 	""")
 	fun searchAlbums(query: String): Flow<List<Album>>
 
-	@RawQuery
-	fun getAllArtist(query: RoomRawQuery):List<Artist>
+	@RawQuery(observedEntities = [SongEntity::class])
+	fun getAllArtist(query: RoomRawQuery):Flow<List<Artist>>
 
 	@Query("""
 		SELECT

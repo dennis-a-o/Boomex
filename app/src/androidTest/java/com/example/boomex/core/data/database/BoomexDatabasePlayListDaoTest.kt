@@ -98,7 +98,7 @@ class BoomexDatabasePlayListDaoTest {
 			PlayListEntity(
 				id = it.toLong(),
 				name = "playlist $it",
-				coverUri = "uri$it",
+				albumId = it.toLong(),
 				songCount = it,
 				createdAt = System.currentTimeMillis()
 

@@ -1,10 +1,16 @@
 package com.example.boomex.core.data.repository
 
+import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.DocumentsContract
 import android.provider.MediaStore
+import android.util.Log
+import androidx.documentfile.provider.DocumentFile
 import androidx.room.RoomRawQuery
 import com.example.boomex.core.data.database.dao.PlayListDao
 import com.example.boomex.core.data.database.dao.PlayListSongDao
@@ -26,10 +32,12 @@ import com.example.boomex.core.domain.model.SongMetaData
 import com.example.boomex.core.domain.model.SongSortColumn
 import com.example.boomex.core.domain.model.SortOrder
 import com.example.boomex.core.domain.repository.MusicRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class MusicRepositoryImpl @Inject constructor(
@@ -96,7 +104,7 @@ class MusicRepositoryImpl @Inject constructor(
 	override fun getAlbums(
 		column: AlbumSortColumn,
 		order: SortOrder
-	): List<Album> {
+	): Flow<List<Album>> {
 		val sortColumn = when(column) {
 			AlbumSortColumn.ARTIST -> "artist"
 			AlbumSortColumn.ALBUM -> "album"
@@ -125,7 +133,7 @@ class MusicRepositoryImpl @Inject constructor(
 	override fun getArtists(
 		column: ArtistSortColumn,
 		order: SortOrder
-	): List<Artist> {
+	): Flow<List<Artist>> {
 		val sortColumn = when(column) {
 			ArtistSortColumn.ARTIST -> "artist"
 			ArtistSortColumn.SONG_COUNT -> "songCount"
@@ -317,19 +325,45 @@ class MusicRepositoryImpl @Inject constructor(
 		context.contentResolver.update(collection, values, where,selectionArgs)
 	}
 
-	override suspend fun deleteSongs(songs: List<Song>) {
-
-			songs.forEach { song ->
-				val uri = ContentUris.withAppendedId(
-					MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-					song.id
-				)
-
-				context.contentResolver.delete(uri, null, null)
+	override suspend fun deleteAlbums(albums: List<Album>){
+		withContext(Dispatchers.IO) {
+			albums.forEach {
+				val songs = songDao.getSongsByAlbumId(it.albumId).first().map { it.toSong() }
+				deleteSongs(songs)
 			}
-			val songIds = songs.map { it.id }
+		}
+	}
 
-			playListSongDao.deletePlayListSongBySongIds(songIds)
-			songDao.deleteSongs(songIds)
+	override suspend fun deleteSongs(
+		songs: List<Song>,
+	): Result<Unit> {
+		return withContext(Dispatchers.IO) {
+			 try {
+				songs.forEach { song ->
+					context.contentResolver.persistedUriPermissions.forEach { permission ->
+						val root = DocumentFile.fromTreeUri(context, permission.uri)
+						var targetDir = root
+						song.relativePath.split("/")
+							.filter { it.isNotEmpty() }
+							.forEach {
+								targetDir = targetDir?.findFile(it)
+							}
+
+						val fileToDelete = targetDir?.findFile(song.fileName)
+
+						if (fileToDelete != null && fileToDelete.exists()) {
+							fileToDelete.delete()
+						}
+					}
+				}
+				val songIds = songs.map { it.id }
+
+				playListSongDao.deletePlayListSongBySongIds(songIds)
+				songDao.deleteSongs(songIds)
+				Result.success(Unit)
+			} catch (e: Exception) {
+				Result.failure(e)
+			}
+		}
 	}
 }

@@ -19,6 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import com.example.boomex.app.presentation.BoomexAppState
 import com.example.boomex.core.presentation.WindowSizeClass
+import com.example.boomex.feature.albums.AlbumsScreen
 import com.example.boomex.feature.equalizer.presentation.EqualizerScreen
 import com.example.boomex.feature.nowplaying.NowPlayingScreen
 import com.example.boomex.feature.nowplayingqueue.NowPlayingQueueScreen
@@ -55,15 +56,18 @@ fun BoomexNavHost(
 		}
 
 		composable<Route.Albums> {
-			Surface(
-				modifier = Modifier
-					.fillMaxSize()
-					.background(Color.Black)
-					.padding(40.dp),
-				color = Color.Black
-			) {
-				Text("Albums")
-			}
+			AlbumsScreen(
+				windowSizeClass = windowSizeClass,
+				onAlbumClicked = {
+
+				},
+				onSearchClicked = {
+					navController.navigate(Route.Search(it.name))
+				},
+				onSettingsClicked = {
+
+				}
+			)
 		}
 
 		composable<Route.Artists> {

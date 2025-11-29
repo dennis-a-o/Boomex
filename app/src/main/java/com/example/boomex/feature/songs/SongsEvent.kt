@@ -17,7 +17,6 @@ sealed class SongsEvent {
 	data class PlayNext(val song: Song): SongsEvent()
 	data class PlayNow(val song: Song): SongsEvent()
 	data class Share(val song: Song, val context: Context): SongsEvent()
-	data object ClearIntentRequest: SongsEvent()
 	sealed class SelectedEvent: SongsEvent() {
 		data object Delete: SelectedEvent()
 		data class AddToPlaylist(val playList: PlayList): SelectedEvent()

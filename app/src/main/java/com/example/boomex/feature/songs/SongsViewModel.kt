@@ -1,13 +1,10 @@
 package com.example.boomex.feature.songs
 
-import android.app.RecoverableSecurityException
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.MediaStore
-import androidx.activity.result.IntentSenderRequest
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.boomex.core.domain.model.PlayList
@@ -125,14 +122,6 @@ class SongsViewModel @Inject constructor(
 			is SongsEvent.AddNewPlaylist -> {
 				addNewPlaylist(event.playlistName)
 			}
-
-			SongsEvent.ClearIntentRequest -> {
-				_songsState.update {
-					it.copy(
-						intentRequest = null
-					)
-				}
-			}
 		}
 	}
 
@@ -150,7 +139,7 @@ class SongsViewModel @Inject constructor(
 			if (song in _songsState.value.selectedSongs){
 				_songsState.update {
 					it.copy(
-						isSelecting = if (it.selectedSongs.size == 1){ false }else{ true },
+						isSelecting = it.selectedSongs.size > 1,
 						selectedSongs = (it.selectedSongs - song)
 					)
 				}
@@ -258,23 +247,8 @@ class SongsViewModel @Inject constructor(
 
 	private fun delete(songs: List<Song>){
 		viewModelScope.launch {
-			try {
-				musicRepository.deleteSongs(songs)
-			}catch(e: SecurityException){
-				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-					if (e is RecoverableSecurityException) {
+			 musicRepository.deleteSongs(songs)
 
-						val intentSender = e.userAction.actionIntent.intentSender
-						val request = IntentSenderRequest.Builder(intentSender).build()
-
-						_songsState.update {
-							it.copy(intentRequest =  request)
-						}
-					}
-				}
-			}catch (_: Exception){
-
-			}
 			if (_songsState.value.isSelecting){
 				_songsState.update {
 					it.copy(

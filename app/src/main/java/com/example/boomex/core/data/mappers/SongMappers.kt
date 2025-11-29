@@ -22,7 +22,8 @@ fun SongEntity.toSong(): Song {
 		modifiedAt = modifiedAt,
 		isFavorite = isFavorite,
 		playedAt = playedAt,
-		playCount = playCount
+		playCount = playCount,
+		relativePath = relativePath
 	)
 }
 
@@ -45,7 +46,8 @@ fun Song.toSongEntity(): SongEntity {
 		modifiedAt = modifiedAt,
 		isFavorite = isFavorite,
 		playedAt = playedAt,
-		playCount = playCount
+		playCount = playCount,
+		relativePath = relativePath
 	)
 }
 

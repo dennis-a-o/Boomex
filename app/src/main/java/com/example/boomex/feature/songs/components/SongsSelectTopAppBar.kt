@@ -33,7 +33,8 @@ fun SongsSelectTopAppBar(
 	modifier: Modifier = Modifier,
 	onEvent: (SongsEvent) -> Unit,
 	onShareClicked: () -> Unit,
-	onAddToPlaylist: () -> Unit
+	onAddToPlaylist: () -> Unit,
+	onDeleteClicked: () -> Unit
 ) {
 	var expanded by remember { mutableStateOf(false) }
 	var showDeleteDialog by remember { mutableStateOf(false) }
@@ -45,7 +46,7 @@ fun SongsSelectTopAppBar(
 				showDeleteDialog = false
 			},
 			onDelete = {
-				onEvent(SongsEvent.SelectedEvent.Delete)
+				onDeleteClicked()
 			}
 		)
 	}

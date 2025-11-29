@@ -27,7 +27,7 @@ class MusicFileSource @Inject constructor(
 				MediaStore.Audio.AudioColumns.DURATION,
 				MediaStore.Audio.AudioColumns.DATA,
 				MediaStore.Audio.AudioColumns.TRACK,
-				MediaStore.Audio.AudioColumns.COMPOSER,
+				MediaStore.Audio.AudioColumns.RELATIVE_PATH,
 				MediaStore.Audio.AudioColumns.SIZE,
 				MediaStore.Audio.AudioColumns.YEAR,
 				MediaStore.Audio.AudioColumns.ARTIST,
@@ -58,6 +58,7 @@ class MusicFileSource @Inject constructor(
 				val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
 				val dateModifiedColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
 				val displayNameColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME)
+				val relativePathColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.RELATIVE_PATH)
 
 				while (cursor.moveToNext()) {
 
@@ -73,7 +74,7 @@ class MusicFileSource @Inject constructor(
 					val size = cursor.getLong(sizeColumn)
 					val dateModified = cursor.getLong(dateModifiedColumn)
 					val fileName = cursor.getString(displayNameColumn)
-
+					val relativePath = musicCursor.getString(relativePathColumn)
 
 					if (duration > 0) {
 						songs.add(
@@ -90,7 +91,8 @@ class MusicFileSource @Inject constructor(
 								year = year,
 								size = size,
 								lastModified = (dateModified * 1000),//convert dateModified from seconds to milliseconds
-								fileName = fileName
+								fileName = fileName,
+								relativePath = relativePath
 							)
 						)
 					}

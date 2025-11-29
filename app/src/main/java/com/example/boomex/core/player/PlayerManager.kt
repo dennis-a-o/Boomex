@@ -360,9 +360,12 @@ class PlayerManager @Inject constructor(
 
 	fun addToQueue(vararg song: Song){
 		val currentSongIndex = _nowPlayingSongs.value.indexOf(_currentSong.value)
-		val addIndex = (currentSongIndex + 1) % _nowPlayingSongs.value.size
+		val addIndex = if(_nowPlayingSongs.value.isNotEmpty()) {
+			(currentSongIndex + 1) % _nowPlayingSongs.value.size
+		} else 0
 
 		_nowPlayingSongs.value = _nowPlayingSongs.value.toMutableList().apply {
+			removeAll(song.toList())
 			addAll(addIndex, song.toList())
 		}.toList()
 	}

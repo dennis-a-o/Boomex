@@ -41,5 +41,7 @@ data class SongEntity(
 	@ColumnInfo(name = "playCount")
 	val playCount: Long = 0,
 	@ColumnInfo(name = "playedAt")
-	val playedAt: Long = 0
+	val playedAt: Long = 0,
+	@ColumnInfo(name = "relativePath")
+	val relativePath: String
 )

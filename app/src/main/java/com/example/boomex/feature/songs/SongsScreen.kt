@@ -1,7 +1,6 @@
 package com.example.boomex.feature.songs
 
-import android.app.Activity
-import android.widget.Toast
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,11 +22,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.boomex.core.domain.model.Song
 import com.example.boomex.core.presentation.SearchType
-import com.example.boomex.core.presentation.WindowSizeClass
 import com.example.boomex.core.presentation.components.AddToPlaylistBottomSheet
 import com.example.boomex.core.presentation.components.NewPlayListDialog
-import com.example.boomex.core.presentation.components.SongDetailsDialog
-import com.example.boomex.feature.search.SearchEvent
 import com.example.boomex.feature.songs.components.SongItem
 import com.example.boomex.feature.songs.components.SongsSelectTopAppBar
 import com.example.boomex.feature.songs.components.SongsTopAppBar
@@ -91,18 +86,12 @@ fun SongsScreen(
 		)
 	}
 
-	val deleteLauncher = rememberLauncherForActivityResult(
-		ActivityResultContracts.StartIntentSenderForResult()
+	val folderLauncher = rememberLauncherForActivityResult(
+		ActivityResultContracts.OpenDocumentTree()
 	) { result ->
-		if (result.resultCode != Activity.RESULT_OK){
-			Toast.makeText(context,"Permission denied",Toast.LENGTH_LONG).show()
-		}
-	}
-
-	state.intentRequest?.let { intentSenderRequest ->
-		LaunchedEffect(intentSenderRequest) {
-			deleteLauncher.launch(intentSenderRequest)
-			viewModel.onEvent(SongsEvent.ClearIntentRequest)
+		result?.let { uri ->
+			val flags = Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
+			context.contentResolver.takePersistableUriPermission(uri,flags)
 		}
 	}
 
@@ -121,6 +110,13 @@ fun SongsScreen(
 				},
 				onAddToPlaylist = {
 					openAddToPlaylistBottomSheet = true
+				},
+				onDeleteClicked = {
+					if(context.contentResolver.persistedUriPermissions.isEmpty()){
+						folderLauncher.launch(null)
+					}else{
+						viewModel.onEvent(SongsEvent.SelectedEvent.Delete)
+					}
 				}
 			)
 		}else {
@@ -150,6 +146,13 @@ fun SongsScreen(
 					},
 					onEvent = { event ->
 						viewModel.onEvent(event)
+					},
+					onDelete = { song ->
+						if(context.contentResolver.persistedUriPermissions.isEmpty()){
+							folderLauncher.launch(null)
+						}else{
+							viewModel.onEvent(SongsEvent.Delete(song))
+						}
 					}
 				)
 				Spacer(Modifier.height(2.dp))

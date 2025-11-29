@@ -51,7 +51,8 @@ fun SongItem(
 	onAddToPlaylist: (Song) -> Unit,
 	onShare: (Song) -> Unit,
 	onEditTag: (Song) -> Unit,
-	onEvent: (SongsEvent) -> Unit
+	onEvent: (SongsEvent) -> Unit,
+	onDelete: (Song) ->  Unit
 ){
 	var expanded by remember { mutableStateOf(false) }
 	var showDeleteDialog by remember { mutableStateOf(false) }
@@ -63,7 +64,7 @@ fun SongItem(
 				showDeleteDialog = false
 			},
 			onDelete = {
-				onEvent(SongsEvent.Delete(song))
+				onDelete(song)
 			}
 		)
 	}

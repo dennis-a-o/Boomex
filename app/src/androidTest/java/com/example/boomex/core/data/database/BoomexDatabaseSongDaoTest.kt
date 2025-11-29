@@ -89,7 +89,7 @@ class BoomexDatabaseSongDaoTest {
 				onBindStatement = {  }
 			)
 
-			val albums = songDao.getAllAlbums(query)
+			val albums = songDao.getAllAlbums(query).first()
 
 			assertEquals(albums.size, 4)
 			assertEquals(albums[0].name, "album 1")
@@ -131,7 +131,7 @@ class BoomexDatabaseSongDaoTest {
 				onBindStatement = {  }
 			)
 
-			val artists = songDao.getAllArtist(query)
+			val artists = songDao.getAllArtist(query).first()
 
 			assertEquals(artists.size, 4)
 			assertEquals(artists[0].name, "artist 1")
@@ -269,6 +269,7 @@ class BoomexDatabaseSongDaoTest {
 				album = "album $it",
 				albumId = 11 + it.toLong(),
 				duration = 10000+it.toLong(),
+				relativePath = "path$it",
 				uri = "storage/song$it.mp3"
 			)
 		}

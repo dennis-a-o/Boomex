@@ -12,6 +12,7 @@ data class Song(
 	val bitrate: Long,
 	val year: Long,
 	val size: Long,
+	val relativePath: String,
 	val fileName: String,
 	val lastModified: Long,
 	val createdAt: Long = System.currentTimeMillis(),
