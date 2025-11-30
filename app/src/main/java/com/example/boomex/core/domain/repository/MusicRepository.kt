@@ -1,12 +1,10 @@
 package com.example.boomex.core.domain.repository
 
-import android.content.ContentResolver
 import com.example.boomex.core.domain.model.Album
 import com.example.boomex.core.domain.model.AlbumSortColumn
 import com.example.boomex.core.domain.model.Artist
 import com.example.boomex.core.domain.model.ArtistSortColumn
 import com.example.boomex.core.domain.model.PlayList
-import com.example.boomex.core.domain.model.PlayListSong
 import com.example.boomex.core.domain.model.Song
 import com.example.boomex.core.domain.model.SongMetaData
 import com.example.boomex.core.domain.model.SongSortColumn
@@ -16,8 +14,8 @@ import kotlinx.coroutines.flow.Flow
 interface MusicRepository {
 	suspend fun syncSongs()
 	fun getSongs(column: SongSortColumn, order: SortOrder): Flow<List<Song>>
-	fun getSongsByAlbum(albumId: Long): Flow<List<Song>>
-	fun getSongsByArtist(artistId: Long): Flow<List<Song>>
+	fun getSongsByAlbum(albumId: Long,column: SongSortColumn, order: SortOrder): Flow<List<Song>>
+	fun getSongsByArtist(artistId: Long, column: SongSortColumn, order: SortOrder): Flow<List<Song>>
 	suspend fun getAlbum(albumId: Long): Album?
 	suspend fun getArtist(artistId: Long): Artist?
 	fun getAlbums(column: AlbumSortColumn, order: SortOrder): Flow<List<Album>>
@@ -42,5 +40,8 @@ interface MusicRepository {
 	suspend fun updateSongMetaData(songMetaData: SongMetaData)
 	fun searchPlaylists(query: String): Flow<List<PlayList>>
 	suspend fun deleteAlbums(albums: List<Album>)
+	suspend fun deleteArtists(artists: List<Artist>)
+	fun getSongsByAlbum(albumId: Long): Flow<List<Song>>
+	fun getSongsByArtist(artistId: Long): Flow<List<Song>>
 }
 

@@ -81,14 +81,48 @@ class MusicRepositoryImpl @Inject constructor(
 		}
 	}
 
-	override fun getSongsByAlbum(albumId: Long): Flow<List<Song>> {
+	override fun getSongsByAlbum(
+		albumId: Long,
+	): Flow<List<Song>> {
 		return songDao.getSongsByAlbumId(albumId).map { entities ->
 			entities.map { it.toSong() }
 		}
 	}
 
-	override fun getSongsByArtist(artistId: Long): Flow<List<Song>> {
+	override fun getSongsByAlbum(
+		albumId: Long,
+		column: SongSortColumn,
+		order: SortOrder
+	): Flow<List<Song>> {
+		val query = RoomRawQuery(
+			sql = "SELECT * FROM songs WHERE albumId = $albumId ORDER BY ${column.value.lowercase()} ${order.name.uppercase()} ",
+			onBindStatement = {  }
+		)
+
+		return songDao.getSongsByAlbumId(query).map { entities ->
+			entities.map { it.toSong() }
+		}
+	}
+
+	override fun getSongsByArtist(
+		artistId: Long
+	): Flow<List<Song>> {
 		return songDao.getSongsByArtistId(artistId).map { entities ->
+			entities.map { it.toSong() }
+		}
+	}
+
+	override fun getSongsByArtist(
+		artistId: Long,
+		column: SongSortColumn,
+		order: SortOrder
+	): Flow<List<Song>> {
+		val query = RoomRawQuery(
+			sql = "SELECT * FROM songs WHERE artistId = $artistId ORDER BY ${column.value.lowercase()} ${order.name.uppercase()} ",
+			onBindStatement = {  }
+		)
+
+		return songDao.getSongsByArtistId(query).map { entities ->
 			entities.map { it.toSong() }
 		}
 	}
@@ -327,8 +361,17 @@ class MusicRepositoryImpl @Inject constructor(
 
 	override suspend fun deleteAlbums(albums: List<Album>){
 		withContext(Dispatchers.IO) {
-			albums.forEach {
-				val songs = songDao.getSongsByAlbumId(it.albumId).first().map { it.toSong() }
+			albums.forEach { album ->
+				val songs = songDao.getSongsByAlbumId(album.albumId).first().map { it.toSong() }
+				deleteSongs(songs)
+			}
+		}
+	}
+
+	override suspend fun deleteArtists(artists: List<Artist>){
+		withContext(Dispatchers.IO) {
+			artists.forEach { artist ->
+				val songs = songDao.getSongsByArtistId(artist.id).first().map { it.toSong() }
 				deleteSongs(songs)
 			}
 		}

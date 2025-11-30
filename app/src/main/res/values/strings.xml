@@ -66,4 +66,5 @@
     <string name="n_songs">%1$d songs</string>
     <string name="no_results">No results</string>
     <string name="delete_n_albums">Delete %1$d albums?</string>
+    <string name="delete_album">Delete album?</string>
 </resources>

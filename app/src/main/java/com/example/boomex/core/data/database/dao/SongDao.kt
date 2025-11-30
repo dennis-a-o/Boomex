@@ -90,12 +90,18 @@ interface SongDao {
 	""")
 	suspend fun getArtist(artistId: Long): Artist?
 
+	@RawQuery(observedEntities = [SongEntity::class])
+	fun getSongsByArtistId(query: RoomRawQuery):Flow<List<SongEntity>>
+
 	@Query("""
 		SELECT * FROM songs
 		WHERE artistId = :artistId
 		ORDER BY title ASC
 	""")
 	fun getSongsByArtistId(artistId: Long):Flow<List<SongEntity>>
+
+	@RawQuery(observedEntities = [SongEntity::class])
+	fun getSongsByAlbumId(query: RoomRawQuery):Flow<List<SongEntity>>
 
 	@Query("""
 		SELECT * FROM songs
