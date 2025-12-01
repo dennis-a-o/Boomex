@@ -38,6 +38,7 @@ fun AlbumDetailScreen(
 ) {
 	val state by viewModel.state.collectAsState()
 	val playlists by viewModel.playlists.collectAsState()
+	val currentPlayingSong by viewModel.currentPlayingSong.collectAsState(null)
 
 	val context = LocalContext.current
 
@@ -143,6 +144,7 @@ fun AlbumDetailScreen(
 			){
 				AlbumDetailCompact(
 					state = state,
+					currentPlayingSong = currentPlayingSong,
 					onEvent = {
 						viewModel.onEvent(it)
 					}
@@ -151,6 +153,7 @@ fun AlbumDetailScreen(
 		}else{
 			AlbumDetailExpanded(
 				state = state,
+				currentPlayingSong = currentPlayingSong,
 				onEvent = {
 					viewModel.onEvent(it)
 				}

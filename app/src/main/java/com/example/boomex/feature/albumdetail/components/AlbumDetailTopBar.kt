@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.boomex.R
 import com.example.boomex.core.domain.model.SongSortColumn
@@ -58,7 +59,11 @@ fun AlbumDetailTopBar(
 		title = {
 			if (scrollState.value > 650 || expandedMode){
 				state.album?.name?.let {
-					Text(it)
+					Text(
+						text = it,
+						maxLines = 1,
+						overflow = TextOverflow.Ellipsis,
+					)
 				}
 			}
 		},

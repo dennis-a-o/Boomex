@@ -32,6 +32,7 @@ import com.example.boomex.core.domain.model.Song
 fun AlbumDetailSongItem(
 	song: Song,
 	selected: Boolean,
+	isPlaying: Boolean,
 	modifier: Modifier = Modifier,
 	onSelect: (Song) -> Unit,
 	onLongSelect: (Song) -> Unit
@@ -80,16 +81,23 @@ fun AlbumDetailSongItem(
 		) {
 			Text(
 				text = song.title,
-				color = MaterialTheme.colorScheme.onSurface,
+				color = if (isPlaying){
+					MaterialTheme.colorScheme.primary
+				}else {
+					MaterialTheme.colorScheme.onSurface
+				},
 				style = MaterialTheme.typography.bodyLarge,
 				maxLines = 1,
 				overflow = TextOverflow.Ellipsis
 			)
 			Text(
 				text = song.artist,
-				style = MaterialTheme.typography.bodyMedium.copy(
-					color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-				),
+				style = MaterialTheme.typography.bodyMedium,
+				color = if (isPlaying){
+					MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+				}else {
+					MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+				},
 				maxLines = 1,
 				overflow = TextOverflow.Ellipsis
 			)

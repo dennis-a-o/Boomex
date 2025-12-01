@@ -51,6 +51,13 @@ class AlbumDetailViewModel @Inject constructor(
 			initialValue = listOf()
 		)
 
+	val currentPlayingSong = playerRepository.currentSong()
+		.stateIn(
+			scope = viewModelScope,
+			started = SharingStarted.WhileSubscribed(5_000),
+			initialValue = null
+		)
+
 	val state = _state.asStateFlow()
 
 	fun onEvent(event: AlbumDetailEvent){

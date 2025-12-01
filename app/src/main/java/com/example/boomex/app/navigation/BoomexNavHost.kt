@@ -21,6 +21,7 @@ import com.example.boomex.app.presentation.BoomexAppState
 import com.example.boomex.core.presentation.WindowSizeClass
 import com.example.boomex.feature.albumdetail.AlbumDetailScreen
 import com.example.boomex.feature.albums.AlbumsScreen
+import com.example.boomex.feature.artistdetail.ArtistDetailScreen
 import com.example.boomex.feature.artists.ArtistsScreen
 import com.example.boomex.feature.equalizer.presentation.EqualizerScreen
 import com.example.boomex.feature.nowplaying.NowPlayingScreen
@@ -88,13 +89,22 @@ fun BoomexNavHost(
 			ArtistsScreen(
 				windowSizeClass = windowSizeClass,
 				onArtistClicked = {
-
+					navController.navigate(Route.ArtistDetail(it.id))
 				},
 				onSearchClicked = {
 					navController.navigate(Route.Search(it.name))
 				},
 				onSettingsClicked = {
 
+				}
+			)
+		}
+
+		composable<Route.ArtistDetail> {
+			ArtistDetailScreen(
+				windowSizeClass = windowSizeClass,
+				onBackClicked = {
+					navController.navigateUp()
 				}
 			)
 		}
@@ -173,7 +183,7 @@ fun BoomexNavHost(
 					navController.navigate(Route.AlbumDetail(it))
 				},
 				onArtistClicked = {
-
+					navController.navigate(Route.ArtistDetail(it))
 				},
 				onPlaylistClicked = {
 

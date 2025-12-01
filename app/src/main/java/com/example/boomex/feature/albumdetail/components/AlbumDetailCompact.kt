@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.boomex.R
+import com.example.boomex.core.domain.model.Song
 import com.example.boomex.core.presentation.components.PlayShuffleItem
 import com.example.boomex.feature.albumdetail.AlbumDetailEvent
 import com.example.boomex.feature.albumdetail.AlbumDetailState
@@ -32,6 +33,7 @@ import com.example.boomex.feature.albumdetail.AlbumDetailState
 @Composable
 fun AlbumDetailCompact(
 	state: AlbumDetailState,
+	currentPlayingSong: Song?,
 	modifier: Modifier = Modifier,
 	onEvent: (AlbumDetailEvent) -> Unit
 ) {
@@ -97,6 +99,7 @@ fun AlbumDetailCompact(
 		state.songs.forEach { song ->
 			AlbumDetailSongItem(
 				song = song,
+				isPlaying = song == currentPlayingSong,
 				modifier = Modifier
 					.fillMaxWidth(),
 				selected = song in state.selectedSongs,
