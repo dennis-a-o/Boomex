@@ -67,4 +67,7 @@
     <string name="no_results">No results</string>
     <string name="delete_n_albums">Delete %1$d albums?</string>
     <string name="delete_album">Delete album?</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="n_song">%1$d song</string>
+    <string name="delete_n_artists">Delete %1$d artists?</string>
 </resources>

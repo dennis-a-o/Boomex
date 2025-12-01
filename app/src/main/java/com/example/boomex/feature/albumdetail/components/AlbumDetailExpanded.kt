@@ -78,6 +78,8 @@ fun AlbumDetailExpanded(
 		){
 			Text(
 				text = "${state.album?.name}",
+				modifier = Modifier
+					.padding(horizontal = 16.dp),
 				style = MaterialTheme.typography.titleLarge,
 				fontWeight = FontWeight.Bold,
 				textAlign = TextAlign.Center,
@@ -87,6 +89,8 @@ fun AlbumDetailExpanded(
 			Spacer(Modifier.height(16.dp))
 			Text(
 				text = stringResource(R.string.n_songs, state.songs.size),
+				modifier = Modifier
+					.padding(horizontal = 16.dp),
 				style = MaterialTheme.typography.bodyLarge,
 				textAlign = TextAlign.Center,
 				maxLines = 1,

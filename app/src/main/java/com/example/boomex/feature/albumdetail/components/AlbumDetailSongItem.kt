@@ -88,7 +88,7 @@ fun AlbumDetailSongItem(
 			Text(
 				text = song.artist,
 				style = MaterialTheme.typography.bodyMedium.copy(
-					color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+					color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
 				),
 				maxLines = 1,
 				overflow = TextOverflow.Ellipsis

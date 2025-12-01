@@ -126,7 +126,7 @@ fun AlbumsTobBar(
 							)
 						},
 						onClick = {
-							onEvent(AlbumsEvent.SortOrderChange(SortOrder.ASC))
+							onEvent(AlbumsEvent.SortOrderChange(SortOrder.DESC))
 							onEvent(AlbumsEvent.SortColumnChange(sortColumn))
 							expanded = false
 						},

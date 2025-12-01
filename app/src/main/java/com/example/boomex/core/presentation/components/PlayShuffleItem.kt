@@ -61,7 +61,7 @@ fun  PlayShuffleItem(
 				contentDescription = null
 			)
 			Spacer(Modifier.width(16.dp))
-			Text(stringResource(R.string.play))
+			Text(stringResource(R.string.shuffle))
 		}
 	}
 }
