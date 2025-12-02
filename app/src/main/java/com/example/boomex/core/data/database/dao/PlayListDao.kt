@@ -17,7 +17,8 @@ interface PlayListDao {
 			playList.name AS name,
 			songs.albumId,
 			COUNT(playListSong.id) AS songCount,
-			playList.createdAt
+			playList.createdAt,
+			GROUP_CONCAT(songs.albumId, ",") AS albumsIds
 		FROM playList
 		LEFT JOIN playListSong ON playList.id = playListSong.playListId
 		LEFT JOIN songs ON playListSong.songId = songs.id

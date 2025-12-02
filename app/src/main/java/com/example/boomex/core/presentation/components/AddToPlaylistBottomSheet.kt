@@ -44,7 +44,7 @@ fun AddToPlaylistBottomSheet(
 ) {
 	ModalBottomSheet(
 		onDismissRequest = onDismiss,
-		containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+		containerColor = MaterialTheme.colorScheme.surface
 	) {
 		Column (
 			modifier = Modifier

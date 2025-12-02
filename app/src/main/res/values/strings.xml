@@ -71,4 +71,7 @@
     <string name="n_song">%1$d song</string>
     <string name="delete_n_artists">Delete %1$d artists?</string>
     <string name="delete_artist">Delete artist?</string>
+    <string name="rename_playlist">Rename playlist</string>
+    <string name="rename">Rename</string>
+    <string name="delete_n_playlists">Delete %1$d playlists?</string>
 </resources>

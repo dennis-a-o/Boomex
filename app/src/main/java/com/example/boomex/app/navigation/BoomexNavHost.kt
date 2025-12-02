@@ -26,6 +26,7 @@ import com.example.boomex.feature.artists.ArtistsScreen
 import com.example.boomex.feature.equalizer.presentation.EqualizerScreen
 import com.example.boomex.feature.nowplaying.NowPlayingScreen
 import com.example.boomex.feature.nowplayingqueue.NowPlayingQueueScreen
+import com.example.boomex.feature.playlists.PlaylistsScreen
 import com.example.boomex.feature.search.SearchScreen
 import com.example.boomex.feature.songs.SongsScreen
 import com.example.boomex.feature.tageditor.TagEditorScreen
@@ -110,17 +111,15 @@ fun BoomexNavHost(
 		}
 
 		composable<Route.Playlists> {
-			LazyColumn (
-				modifier = Modifier
-					.fillMaxSize()
-					.background(MaterialTheme.colorScheme.surfaceContainerLowest)
-					.padding(40.dp)
-			){
-				items(10){
-					Text("Playlist ${it+1}")
-					Spacer(Modifier.height(8.dp))
+			PlaylistsScreen(
+				windowSizeClass = windowSizeClass,
+				onSearchClicked = {
+					navController.navigate(Route.Search(it.name))
+				},
+				onPlaylistClicked = {
+
 				}
-			}
+			)
 		}
 
 		composable<Route.NowPlaying> (

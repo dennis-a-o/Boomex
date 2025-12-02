@@ -16,6 +16,8 @@ data class PlayListEntity(
 	val name: String,
 	@ColumnInfo(name = "albumId")
 	val albumId: Long? = null,
+	@ColumnInfo(name = "albumsIds")
+	val albumsIds: String? = null,
 	@ColumnInfo(name = "songCount")
 	val songCount: Int = 0,
 	@ColumnInfo(name = "createdAt")
