@@ -43,5 +43,7 @@ interface MusicRepository {
 	suspend fun deleteArtists(artists: List<Artist>)
 	fun getSongsByAlbum(albumId: Long): Flow<List<Song>>
 	fun getSongsByArtist(artistId: Long): Flow<List<Song>>
+	fun getPlayList(id: Long): Flow<PlayList?>
+	suspend fun deletePlaylistSongs(playlistId: Long, songs: List<Song>)
 }
 

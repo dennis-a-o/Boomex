@@ -26,6 +26,7 @@ import com.example.boomex.feature.artists.ArtistsScreen
 import com.example.boomex.feature.equalizer.presentation.EqualizerScreen
 import com.example.boomex.feature.nowplaying.NowPlayingScreen
 import com.example.boomex.feature.nowplayingqueue.NowPlayingQueueScreen
+import com.example.boomex.feature.playlistdetail.PlaylistDetailScreen
 import com.example.boomex.feature.playlists.PlaylistsScreen
 import com.example.boomex.feature.search.SearchScreen
 import com.example.boomex.feature.songs.SongsScreen
@@ -51,7 +52,7 @@ fun BoomexNavHost(
 					navController.navigate(Route.Search(it.name))
 				},
 				onSettingsClicked = {
-
+					navController.navigate(Route.Settings)
 				},
 				onEditTagClicked = {
 					navController.navigate(Route.TagEditor(it))
@@ -69,7 +70,7 @@ fun BoomexNavHost(
 					navController.navigate(Route.Search(it.name))
 				},
 				onSettingsClicked = {
-
+					navController.navigate(Route.Settings)
 				}
 			)
 		}
@@ -96,7 +97,7 @@ fun BoomexNavHost(
 					navController.navigate(Route.Search(it.name))
 				},
 				onSettingsClicked = {
-
+					navController.navigate(Route.Settings)
 				}
 			)
 		}
@@ -117,7 +118,15 @@ fun BoomexNavHost(
 					navController.navigate(Route.Search(it.name))
 				},
 				onPlaylistClicked = {
-
+					navController.navigate(Route.PlaylistDetail(it.id))
+				}
+			)
+		}
+		composable<Route.PlaylistDetail> {
+			PlaylistDetailScreen(
+				windowSizeClass = windowSizeClass,
+				onBackClicked = {
+					navController.navigateUp()
 				}
 			)
 		}
@@ -185,7 +194,7 @@ fun BoomexNavHost(
 					navController.navigate(Route.ArtistDetail(it))
 				},
 				onPlaylistClicked = {
-
+					navController.navigate(Route.PlaylistDetail(it))
 				}
 			)
 		}

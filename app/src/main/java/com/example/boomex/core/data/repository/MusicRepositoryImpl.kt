@@ -229,6 +229,12 @@ class MusicRepositoryImpl @Inject constructor(
 		playListSongDao.insertPlayListSongs(playListSongEntities)
 	}
 
+	override fun getPlayList(id: Long):Flow<PlayList?>{
+		return playListDao.getPlayList(id).map {
+			it?.toPlayList()
+		}
+	}
+
 	override fun getPlayLists(): Flow<List<PlayList>> {
 		return playListDao.getAllPlayList().map { entities ->
 			entities.map { it.toPlayList() }
@@ -257,6 +263,16 @@ class MusicRepositoryImpl @Inject constructor(
 
 	override suspend fun deletePlayListSongBySongIds(songIds: List<Long>) {
 		playListSongDao.deletePlayListSongBySongIds(songIds)
+	}
+
+	override suspend fun deletePlaylistSongs(
+		playlistId: Long,
+		songs: List<Song>
+	){
+		playListSongDao.deletePlaylistSongWithPlaylistIdAndSongIds(
+			playListId = playlistId,
+			songIds = songs.map { it.id }
+		)
 	}
 
 	override fun isSongFavorite(songId: Long): Flow<Boolean> {
