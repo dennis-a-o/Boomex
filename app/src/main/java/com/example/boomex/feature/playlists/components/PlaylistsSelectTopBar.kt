@@ -88,9 +88,6 @@ fun PlaylistsSelectTopBar(
 					contentDescription = stringResource(R.string.add_to_playlist)
 				)
 			}
-		},
-		colors = TopAppBarDefaults.topAppBarColors(
-			containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-		)
+		}
 	)
 }

@@ -29,6 +29,7 @@ import com.example.boomex.feature.nowplayingqueue.NowPlayingQueueScreen
 import com.example.boomex.feature.playlistdetail.PlaylistDetailScreen
 import com.example.boomex.feature.playlists.PlaylistsScreen
 import com.example.boomex.feature.search.SearchScreen
+import com.example.boomex.feature.settings.SettingsScreen
 import com.example.boomex.feature.songs.SongsScreen
 import com.example.boomex.feature.tageditor.TagEditorScreen
 
@@ -119,6 +120,9 @@ fun BoomexNavHost(
 				},
 				onPlaylistClicked = {
 					navController.navigate(Route.PlaylistDetail(it.id))
+				},
+				onSettingsClicked = {
+					navController.navigate(Route.Settings)
 				}
 			)
 		}
@@ -200,17 +204,13 @@ fun BoomexNavHost(
 		}
 
 		composable<Route.Settings>{
-			LazyColumn (
-				modifier = Modifier
-					.fillMaxSize()
-					.background(Color.Green.copy(alpha = 0.2f))
-					.padding(40.dp)
-			){
-				items(30){
-					Text("Playlist ${it+1}")
-					Spacer(Modifier.height(8.dp))
-				}
-			}
+			SettingsScreen(
+				onBackClicked = {
+					navController.popBackStack()
+				},
+				onAppearanceClicked = {},
+				onAboutClicked = {},
+			)
 		}
 	}
 }

@@ -130,7 +130,7 @@ fun SongItem(
 			Text(
 				text = song.artist,
 				style = MaterialTheme.typography.bodyMedium.copy(
-					color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+					color = MaterialTheme.colorScheme.outline
 				),
 				maxLines = 1,
 				overflow = TextOverflow.Ellipsis

@@ -31,7 +31,8 @@ fun PlaylistsScreen(
 	viewModel: PlaylistsViewModel = hiltViewModel(),
 	windowSizeClass: WindowSizeClass,
 	onPlaylistClicked: (PlayList) -> Unit,
-	onSearchClicked: (SearchType) -> Unit
+	onSearchClicked: (SearchType) -> Unit,
+	onSettingsClicked: () -> Unit,
 ) {
 	val state by viewModel.state.collectAsState()
 
@@ -100,7 +101,8 @@ fun PlaylistsScreen(
 				},
 				onAddClicked = {
 					openNewPlaylistDialog = true
-				}
+				},
+				onSettingsClicked = onSettingsClicked
 			)
 		}
 

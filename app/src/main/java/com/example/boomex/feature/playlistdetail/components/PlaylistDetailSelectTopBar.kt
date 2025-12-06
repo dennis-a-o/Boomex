@@ -87,9 +87,6 @@ fun PlaylistDetailSelectTopBar(
 					contentDescription = null
 				)
 			}
-		},
-		colors = TopAppBarDefaults.topAppBarColors(
-			containerColor = Color.Transparent
-		)
+		}
 	)
 }

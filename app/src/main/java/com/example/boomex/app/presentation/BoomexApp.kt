@@ -55,43 +55,40 @@ fun BoomexApp(
 		navigationSuite = {
 			when (windowSizeClass) {
 				WindowSizeClass.Compact -> {
-					Surface(
-						color = MaterialTheme.colorScheme.surfaceContainerLowest
+					Column(
+						Modifier
+							.background(MaterialTheme.colorScheme.surface)
+							.background(
+								MaterialTheme.colorScheme.primary.copy(0.2f),
+								RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+							)
 					) {
-						Column(
-							Modifier
-								.background(
-									MaterialTheme.colorScheme.surface,
-									RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+						if (!excludedFromMiniPlayer(appState.currentDestination)) {
+							currentSong?.let {
+								BoomexMinPlayer(
+									song = it,
+									currentSongProgress = currentSongProgress,
+									isPLaying = isPlaying,
+									modifier = Modifier
+										.windowInsetsPadding(
+											insets = if (topDestination != null) {
+												WindowInsets()
+											} else {
+												WindowInsets.navigationBars
+											}
+										),
+									onClick = { appState.navController.navigate(Route.NowPlaying) },
+									onPlayPause = { appState.onPlayPause() }
 								)
-						) {
-							if (!excludedFromMiniPlayer(appState.currentDestination)) {
-								currentSong?.let {
-									BoomexMinPlayer(
-										song = it,
-										currentSongProgress = currentSongProgress,
-										isPLaying = isPlaying,
-										modifier = Modifier
-											.windowInsetsPadding(
-												insets = if (topDestination != null) {
-													WindowInsets()
-												} else {
-													WindowInsets.navigationBars
-												}
-											),
-										onClick = { appState.navController.navigate(Route.NowPlaying) },
-										onPlayPause = { appState.onPlayPause() }
-									)
+							}
+						}
+						if (topDestination != null) {
+							BoomexBottomBar(
+								currentDestination = appState.currentDestination,
+								navigateToTopLevelDestination = {
+									appState.navigateToTopLevelDestination(it)
 								}
-							}
-							if (topDestination != null) {
-								BoomexBottomBar(
-									currentDestination = appState.currentDestination,
-									navigateToTopLevelDestination = {
-										appState.navigateToTopLevelDestination(it)
-									}
-								)
-							}
+							)
 						}
 					}
 				}
@@ -115,7 +112,7 @@ fun BoomexApp(
 	) {
 		Scaffold(
 			modifier = modifier,
-			containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+			containerColor = MaterialTheme.colorScheme.surface,
 			contentColor = MaterialTheme.colorScheme.onBackground,
 			contentWindowInsets = WindowInsets(),
 			bottomBar = {
@@ -130,7 +127,7 @@ fun BoomexApp(
 							isPLaying = isPlaying,
 							modifier = Modifier
 								.background(
-									MaterialTheme.colorScheme.surface,
+									MaterialTheme.colorScheme.surfaceContainerLow,
 									RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
 								)
 								.windowInsetsPadding(
