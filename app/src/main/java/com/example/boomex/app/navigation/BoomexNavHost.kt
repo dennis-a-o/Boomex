@@ -19,6 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import com.example.boomex.app.presentation.BoomexAppState
 import com.example.boomex.core.presentation.WindowSizeClass
+import com.example.boomex.feature.about.AboutScreen
 import com.example.boomex.feature.albumdetail.AlbumDetailScreen
 import com.example.boomex.feature.albums.AlbumsScreen
 import com.example.boomex.feature.artistdetail.ArtistDetailScreen
@@ -209,8 +210,14 @@ fun BoomexNavHost(
 					navController.popBackStack()
 				},
 				onAppearanceClicked = {},
-				onAboutClicked = {},
+				onAboutClicked = {
+					navController.navigate(Route.About)
+				}
 			)
+		}
+
+		composable<Route.About> {
+			AboutScreen(onBackClicked = navController::navigateUp)
 		}
 	}
 }

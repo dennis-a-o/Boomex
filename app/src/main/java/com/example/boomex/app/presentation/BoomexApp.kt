@@ -158,6 +158,7 @@ fun BoomexApp(
 private fun excludedFromMiniPlayer( currentDestination: NavDestination?): Boolean{
 
 	return currentDestination?.hasRoute(Route.NowPlaying::class) ?: false ||
-	currentDestination?.hasRoute(Route.TagEditor::class) ?: false ||
-	currentDestination?.hasRoute(Route.Settings::class) ?: false
+			currentDestination?.hasRoute(Route.TagEditor::class) ?: false ||
+			currentDestination?.hasRoute(Route.Settings::class) ?: false ||
+			currentDestination?.hasRoute(Route.About::class) ?: false
 }

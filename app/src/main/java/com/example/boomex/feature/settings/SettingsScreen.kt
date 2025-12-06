@@ -72,14 +72,14 @@ fun SettingsScreen(
 				name = stringResource(R.string.appearance),
 				description = stringResource(R.string.theme_color),
 				resourceIconId = R.drawable.ic_color_lens,
-				onClick = {}
+				onClick = onAppearanceClicked
 			)
 			Spacer(Modifier.height(8.dp))
 			SettingsItem(
 				name = stringResource(R.string.about),
 				description = stringResource(R.string.info),
 				resourceIconId = R.drawable.ic_info,
-				onClick = {}
+				onClick = onAboutClicked
 			)
 		}
 	}

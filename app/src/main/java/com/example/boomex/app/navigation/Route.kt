@@ -43,4 +43,10 @@ sealed interface Route {
 	@Serializable
 	data object Equalizer: Route
 
+	@Serializable
+	data object Appearance: Route
+
+	@Serializable
+	data object About: Route
+
 }
