@@ -1,5 +1,6 @@
 package com.example.boomex.core.presentation.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,8 +37,9 @@ fun  PlayShuffleItem(
 			onClick = onPlayClicked,
 			modifier = Modifier
 				.weight(1f),
+			border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
 			colors = ButtonDefaults.outlinedButtonColors(
-				contentColor = contentColor
+				contentColor = contentColor,
 			)
 		) {
 			Icon(

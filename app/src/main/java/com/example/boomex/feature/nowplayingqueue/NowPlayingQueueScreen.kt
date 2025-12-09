@@ -82,7 +82,7 @@ fun NowPlayingQueueScreen(
 
 	Column (
 		modifier = Modifier
-			.background(MaterialTheme.colorScheme.surfaceContainerLowest)
+			.background(MaterialTheme.colorScheme.surface)
 			.fillMaxSize()
 	){
 		TopAppBar(

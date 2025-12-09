@@ -2,8 +2,10 @@ package com.example.boomex.di
 
 import com.example.boomex.core.data.repository.MusicRepositoryImpl
 import com.example.boomex.core.data.repository.PlayerRepositoryImpl
+import com.example.boomex.core.data.repository.SettingsRepositoryImpl
 import com.example.boomex.core.domain.repository.MusicRepository
 import com.example.boomex.core.domain.repository.PlayerRepository
+import com.example.boomex.core.domain.repository.SettingsRepository
 import com.example.boomex.feature.equalizer.data.EqualizerRepositoryImpl
 import com.example.boomex.feature.equalizer.domain.EqualizerRepository
 import dagger.Binds
@@ -34,4 +36,10 @@ abstract class RepositoryModule {
 	abstract fun bindsEqualizerRepositoryImpl(
 		equalizerRepositoryImpl: EqualizerRepositoryImpl
 	): EqualizerRepository
+
+	@Binds
+	@Singleton
+	abstract fun bindsSettingsRepositoryImpl(
+		settingsRepositoryImpl: SettingsRepositoryImpl
+	): SettingsRepository
 }
