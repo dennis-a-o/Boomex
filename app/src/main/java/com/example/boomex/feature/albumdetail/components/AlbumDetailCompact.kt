@@ -29,6 +29,7 @@ import com.example.boomex.core.domain.model.Song
 import com.example.boomex.core.presentation.components.PlayShuffleItem
 import com.example.boomex.feature.albumdetail.AlbumDetailEvent
 import com.example.boomex.feature.albumdetail.AlbumDetailState
+import com.example.boomex.feature.artistdetail.components.ArtistDetailSongItem
 
 @Composable
 fun AlbumDetailCompact(
@@ -80,6 +81,7 @@ fun AlbumDetailCompact(
 			modifier = Modifier
 				.padding(horizontal = 16.dp),
 			style = MaterialTheme.typography.bodyLarge,
+			color = MaterialTheme.colorScheme.outline,
 			textAlign = TextAlign.Center,
 			maxLines = 1,
 			overflow = TextOverflow.Ellipsis
@@ -97,7 +99,7 @@ fun AlbumDetailCompact(
 		)
 		Spacer(Modifier.height(32.dp))
 		state.songs.forEach { song ->
-			AlbumDetailSongItem(
+			ArtistDetailSongItem(
 				song = song,
 				isPlaying = song == currentPlayingSong,
 				modifier = Modifier

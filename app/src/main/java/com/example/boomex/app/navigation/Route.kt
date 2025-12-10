@@ -1,6 +1,5 @@
 package com.example.boomex.app.navigation
 
-import com.example.boomex.core.presentation.SearchType
 import kotlinx.serialization.Serializable
 
 sealed interface Route {

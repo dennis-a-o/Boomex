@@ -88,6 +88,7 @@ fun ArtistDetailCompact(
 				},
 				modifier = Modifier
 					.padding(horizontal = 16.dp),
+				color = MaterialTheme.colorScheme.outline,
 				style = MaterialTheme.typography.bodyLarge,
 				textAlign = TextAlign.Center,
 				maxLines = 1,

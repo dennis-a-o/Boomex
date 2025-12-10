@@ -86,7 +86,7 @@ fun PlaylistsItem(
 		modifier = modifier
 			.background(
 				color = if (selected){
-					MaterialTheme.colorScheme.surfaceContainerLow
+					MaterialTheme.colorScheme.inversePrimary
 				}else{
 					Color.Transparent
 				},
@@ -145,7 +145,7 @@ fun PlaylistsItem(
 					modifier = Modifier
 						.padding(horizontal = 16.dp),
 					style = MaterialTheme.typography.bodyMedium,
-					color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+					color = MaterialTheme.colorScheme.outline,
 					maxLines = 1,
 					overflow = TextOverflow.Ellipsis
 				)

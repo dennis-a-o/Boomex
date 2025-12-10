@@ -96,7 +96,7 @@ fun AlbumDetailSongItem(
 				color = if (isPlaying){
 					MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
 				}else {
-					MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+					MaterialTheme.colorScheme.outline
 				},
 				maxLines = 1,
 				overflow = TextOverflow.Ellipsis

@@ -93,6 +93,7 @@ fun AlbumDetailExpanded(
 				text = stringResource(R.string.n_songs, state.songs.size),
 				modifier = Modifier
 					.padding(horizontal = 16.dp),
+				color = MaterialTheme.colorScheme.outline,
 				style = MaterialTheme.typography.bodyLarge,
 				textAlign = TextAlign.Center,
 				maxLines = 1,

@@ -9,15 +9,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldLayout
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -160,5 +157,6 @@ private fun excludedFromMiniPlayer( currentDestination: NavDestination?): Boolea
 	return currentDestination?.hasRoute(Route.NowPlaying::class) ?: false ||
 			currentDestination?.hasRoute(Route.TagEditor::class) ?: false ||
 			currentDestination?.hasRoute(Route.Settings::class) ?: false ||
-			currentDestination?.hasRoute(Route.About::class) ?: false
+			currentDestination?.hasRoute(Route.About::class) ?: false ||
+			currentDestination?.hasRoute(Route.Appearance::class) ?: false
 }

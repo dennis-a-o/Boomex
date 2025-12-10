@@ -1,19 +1,7 @@
 package com.example.boomex.app.navigation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
@@ -22,6 +10,7 @@ import com.example.boomex.core.presentation.WindowSizeClass
 import com.example.boomex.feature.about.AboutScreen
 import com.example.boomex.feature.albumdetail.AlbumDetailScreen
 import com.example.boomex.feature.albums.AlbumsScreen
+import com.example.boomex.feature.appearance.AppearanceScreen
 import com.example.boomex.feature.artistdetail.ArtistDetailScreen
 import com.example.boomex.feature.artists.ArtistsScreen
 import com.example.boomex.feature.equalizer.presentation.EqualizerScreen
@@ -209,11 +198,17 @@ fun BoomexNavHost(
 				onBackClicked = {
 					navController.popBackStack()
 				},
-				onAppearanceClicked = {},
+				onAppearanceClicked = {
+					navController.navigate(Route.Appearance)
+				},
 				onAboutClicked = {
 					navController.navigate(Route.About)
 				}
 			)
+		}
+
+		composable <Route.Appearance>{
+			AppearanceScreen(onBackClicked = navController::navigateUp)
 		}
 
 		composable<Route.About> {

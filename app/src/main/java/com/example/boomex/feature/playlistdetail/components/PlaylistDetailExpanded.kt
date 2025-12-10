@@ -29,7 +29,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.boomex.R
-import com.example.boomex.core.domain.model.Song
 import com.example.boomex.core.presentation.components.PlayShuffleItem
 import com.example.boomex.feature.playlistdetail.PlaylistDetailEvent
 import com.example.boomex.feature.playlistdetail.PlaylistDetailState
@@ -94,6 +93,7 @@ fun PlaylistDetailExpanded (
 					modifier = Modifier
 						.padding(horizontal = 16.dp),
 					style = MaterialTheme.typography.bodyLarge,
+					color = MaterialTheme.colorScheme.outline,
 					textAlign = TextAlign.Center,
 					maxLines = 1,
 					overflow = TextOverflow.Ellipsis
