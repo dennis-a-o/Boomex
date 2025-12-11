@@ -47,6 +47,7 @@ import com.example.boomex.feature.songs.SongsEvent
 fun SongItem(
 	song: Song,
 	selected: Boolean,
+	isPlaying: Boolean,
 	modifier: Modifier = Modifier,
 	onAddToPlaylist: (Song) -> Unit,
 	onShare: (Song) -> Unit,
@@ -122,16 +123,23 @@ fun SongItem(
 		){
 			Text(
 				text = song.title,
-				color = MaterialTheme.colorScheme.onSurface,
+				color = if (isPlaying){
+					MaterialTheme.colorScheme.primary
+				}else {
+					MaterialTheme.colorScheme.onSurface
+				},
 				style = MaterialTheme.typography.bodyLarge,
 				maxLines = 1,
 				overflow = TextOverflow.Ellipsis
 			)
 			Text(
 				text = song.artist,
-				style = MaterialTheme.typography.bodyMedium.copy(
-					color = MaterialTheme.colorScheme.outline
-				),
+				style = MaterialTheme.typography.bodyMedium,
+				color = if (isPlaying){
+					MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+				}else {
+					MaterialTheme.colorScheme.outline
+				},
 				maxLines = 1,
 				overflow = TextOverflow.Ellipsis
 			)

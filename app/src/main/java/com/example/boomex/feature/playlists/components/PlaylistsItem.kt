@@ -102,7 +102,7 @@ fun PlaylistsItem(
 				}
 			)
 	){
-		AsyncImage(
+		/*AsyncImage(
 			model = playList.albumId.let {
 				ContentUris.withAppendedId(
 					MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI,
@@ -118,6 +118,9 @@ fun PlaylistsItem(
 				.clip(RoundedCornerShape(16.dp)),
 			error = painterResource(R.drawable.default_music_art),
 			contentScale = ContentScale.Crop
+		)*/
+		PlaylistsArtGrid(
+			playList = playList
 		)
 		Spacer(Modifier.height(8.dp))
 		Row (

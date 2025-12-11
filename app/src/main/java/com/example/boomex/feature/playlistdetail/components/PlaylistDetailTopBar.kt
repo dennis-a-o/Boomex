@@ -35,7 +35,7 @@ fun PlaylistDetailTopBar(
 
 	if (showDeleteDialog){
 		DeleteDialog(
-			title = stringResource(R.string.delete_artist),
+			title = stringResource(R.string.delete_playlist),
 			onDismiss = {
 				showDeleteDialog = false
 			},

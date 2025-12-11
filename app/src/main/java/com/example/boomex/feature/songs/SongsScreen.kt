@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -19,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.boomex.core.domain.model.Song
 import com.example.boomex.core.presentation.SearchType
 import com.example.boomex.core.presentation.components.AddToPlaylistBottomSheet
@@ -38,7 +40,8 @@ fun SongsScreen(
 ) {
 	val songs by viewModel.songs.collectAsState()
 	val state by viewModel.songsState.collectAsState()
-	val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+	val playlists by viewModel.playlists.collectAsState()
+	val currentSong by viewModel.currentSong.collectAsState()
 
 	val context = LocalContext.current
 
@@ -95,6 +98,18 @@ fun SongsScreen(
 		}
 	}
 
+	val lazyListState = rememberLazyListState()
+
+	val currentSongIndex by remember(currentSong) {
+		mutableIntStateOf(songs.indexOf(currentSong))
+	}
+
+	LaunchedEffect(currentSongIndex) {
+		if (currentSongIndex >= 0) {
+			lazyListState.scrollToItem(currentSongIndex)
+		}
+	}
+
 	Column (
 		modifier = Modifier
 			.fillMaxSize()
@@ -129,11 +144,14 @@ fun SongsScreen(
 				onSettingClicked = onSettingsClicked
 			)
 		}
-		LazyColumn {
+		LazyColumn(
+			state = lazyListState
+		) {
 			items(songs.size){
 				SongItem(
 					song = songs[it],
 					selected = songs[it] in state.selectedSongs,
+					isPlaying = songs[it]  == currentSong,
 					onAddToPlaylist = { song ->
 						songToAddToPlaylist = song
 						openAddToPlaylistBottomSheet = true

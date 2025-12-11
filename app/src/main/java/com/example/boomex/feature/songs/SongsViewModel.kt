@@ -30,11 +30,19 @@ class SongsViewModel @Inject constructor(
 
 	val songsState = _songsState.asStateFlow()
 	val songs = _songs.asStateFlow()
+
 	val playlists = musicRepository.getPlayLists()
 		.stateIn(
 			scope = viewModelScope,
 			started = SharingStarted.WhileSubscribed(5_000),
 			initialValue = listOf()
+		)
+
+	val currentSong = playerRepository.currentSong()
+		.stateIn(
+			scope = viewModelScope,
+			started = SharingStarted.WhileSubscribed(5_000),
+			initialValue = null
 		)
 
 	init {

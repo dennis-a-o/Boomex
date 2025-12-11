@@ -84,7 +84,7 @@ fun TagEditorScreen(
 	Column (
 		modifier = Modifier
 			.fillMaxSize()
-			.background(MaterialTheme.colorScheme.surfaceContainerLowest)
+			.background(MaterialTheme.colorScheme.surface)
 	){
 		TopAppBar(
 			title = {
