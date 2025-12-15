@@ -1,5 +1,8 @@
 package com.example.boomex.app
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -9,13 +12,17 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.boomex.app.presentation.BoomexApp
+import com.example.boomex.app.presentation.PermissionWelcomeScreen
 import com.example.boomex.app.presentation.rememberBoomexAppState
 import com.example.boomex.core.domain.model.ThemeAccentColor
 import com.example.boomex.core.domain.model.ThemeMode
@@ -57,6 +64,8 @@ class MainActivity : ComponentActivity() {
 		enableEdgeToEdge()
 		WindowCompat.enableEdgeToEdge(window)
 
+		playerRepository.startPlayer()
+
 		setContent {
 			val darkTheme = shouldUseDarkTheme(uiState)
 			val themeAccentColor = getThemeAccentColor(uiState)
@@ -65,15 +74,37 @@ class MainActivity : ComponentActivity() {
 				playerRepository = playerRepository
 			)
 
+			val requiredPermission = if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
+				Manifest.permission.READ_MEDIA_AUDIO
+			}else{
+				Manifest.permission.READ_EXTERNAL_STORAGE
+			}
+
+			val currentPermission by produceState(false) {
+				value = ContextCompat.checkSelfPermission(
+					this@MainActivity,
+					requiredPermission
+				) == PackageManager.PERMISSION_GRANTED
+			}
+
+			var hasPermission by remember(currentPermission) { mutableStateOf(currentPermission) }
+
 			BoomexTheme(
 				darkTheme = darkTheme,
 				themeAccentColor = themeAccentColor
 			) {
-				BoomexApp(appState = appState)
+				if (hasPermission) {
+					BoomexApp(appState = appState)
+				}else{
+					PermissionWelcomeScreen(
+						requiredPermission = requiredPermission,
+						onPermissionResult = {
+							hasPermission = it
+						}
+					)
+				}
 			}
 		}
-
-		playerRepository.startPlayer()
 	}
 
 	override fun onDestroy() {

@@ -84,4 +84,8 @@
     <string name="theme_accent_color">Theme accent color</string>
     <string name="accent_color">Accent color</string>
     <string name="delete_playlist">Delete playlist?</string>
+    <string name="welcome_to_app_name_music_player">Welcome to Boomex music player</string>
+    <string name="storage_access_description">The app require permision to access device storage for playing songs</string>
+    <string name="grant_permission">Grant permission</string>
+    <string name="lets_continue">Let\'s continue</string>
 </resources>

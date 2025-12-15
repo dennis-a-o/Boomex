@@ -79,6 +79,11 @@ fun SongDetailsDialog(
 			)
 			Spacer(Modifier.height(16.dp))
 			DetailItem(
+				label = stringResource(R.string.album),
+				value = song.album
+			)
+			Spacer(Modifier.height(16.dp))
+			DetailItem(
 				label = stringResource(R.string.duration),
 				value = UiUtil.formatDuration(song.duration)
 			)
@@ -118,7 +123,7 @@ private fun DetailItem(
 				fontWeight = FontWeight.Normal
 			)
 		){
-			append("$value")
+			append(value)
 		}
 	}
 	Text(

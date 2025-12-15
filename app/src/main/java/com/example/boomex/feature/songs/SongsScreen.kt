@@ -9,19 +9,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.boomex.core.domain.model.Song
 import com.example.boomex.core.presentation.SearchType
 import com.example.boomex.core.presentation.components.AddToPlaylistBottomSheet
@@ -101,7 +102,7 @@ fun SongsScreen(
 	val lazyListState = rememberLazyListState()
 
 	val currentSongIndex by remember(currentSong) {
-		mutableIntStateOf(songs.indexOf(currentSong))
+		derivedStateOf { songs.indexOf(currentSong) }
 	}
 
 	LaunchedEffect(currentSongIndex) {
@@ -147,11 +148,11 @@ fun SongsScreen(
 		LazyColumn(
 			state = lazyListState
 		) {
-			items(songs.size){
+			items(songs, key = { it.id }){ song ->
 				SongItem(
-					song = songs[it],
-					selected = songs[it] in state.selectedSongs,
-					isPlaying = songs[it]  == currentSong,
+					song = song,
+					selected = song in state.selectedSongs,
+					isPlaying = song  == currentSong,
 					onAddToPlaylist = { song ->
 						songToAddToPlaylist = song
 						openAddToPlaylistBottomSheet = true

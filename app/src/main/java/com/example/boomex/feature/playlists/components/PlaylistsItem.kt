@@ -1,7 +1,5 @@
 package com.example.boomex.feature.playlists.components
 
-import android.content.ContentUris
-import android.provider.MediaStore
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,14 +24,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.example.boomex.R
 import com.example.boomex.core.domain.model.PlayList
 import com.example.boomex.core.presentation.components.DeleteDialog
@@ -102,23 +97,6 @@ fun PlaylistsItem(
 				}
 			)
 	){
-		/*AsyncImage(
-			model = playList.albumId.let {
-				ContentUris.withAppendedId(
-					MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI,
-					it
-				)
-			},
-			contentDescription = null,
-			modifier = Modifier
-				.background(MaterialTheme.colorScheme.surfaceContainerLowest)
-				.shadow(1.dp, RoundedCornerShape(16.dp))
-				.height(150.dp)
-				.fillMaxWidth()
-				.clip(RoundedCornerShape(16.dp)),
-			error = painterResource(R.drawable.default_music_art),
-			contentScale = ContentScale.Crop
-		)*/
 		PlaylistsArtGrid(
 			playList = playList
 		)

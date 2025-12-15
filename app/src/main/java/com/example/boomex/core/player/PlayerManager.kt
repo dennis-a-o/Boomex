@@ -13,7 +13,6 @@ import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
-import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -35,7 +34,6 @@ import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -103,10 +101,6 @@ class PlayerManager @Inject constructor(
 	@OptIn(UnstableApi::class)
 	private fun initController(){
 		controller.addListener(object : Player.Listener{
-			override fun onPlayerError(error: PlaybackException) {
-				super.onPlayerError(error)
-				nextSong()
-			}
 			override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
 				val artData = mediaMetadata.artworkData
 				artData?.let {
@@ -172,6 +166,7 @@ class PlayerManager @Inject constructor(
 		playerManagerScope.launch {
 			val playbackState = playerPreferences.getPlaybackState()
 
+
 			_repeatMode.value = playbackState.repeat
 			_shuffle.value = playbackState.shuffle
 			_currentSong.value = songDao.getSong(playbackState.songId)?.toSong()
@@ -186,13 +181,13 @@ class PlayerManager @Inject constructor(
 			val iDsChunks = playbackState.nowPlayingSongIds.chunked(900)
 
 			iDsChunks.forEach { chunksIds ->
-				val songs = songDao.getAllSongsInIds(chunksIds).map { it.toSong() }.apply {
-					if (_shuffle.value){
-						this.shuffled()
-					}
-				}
+				val songs = songDao.getAllSongsInIds(chunksIds).map { it.toSong() }
 
 				_nowPlayingSongs.value +=  songs
+			}
+
+			if (_shuffle.value){
+				_nowPlayingSongs.value = _nowPlayingSongs.value.shuffled().toMutableList()
 			}
 		}
 	}
