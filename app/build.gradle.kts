@@ -25,7 +25,7 @@ android {
 	buildTypes {
 		debug {
 			isMinifyEnabled = false
-			//applicationIdSuffix = ".debug"
+			applicationIdSuffix = ".debug"
 		}
 		release {
 			isMinifyEnabled = true
