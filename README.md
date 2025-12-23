@@ -1,6 +1,6 @@
 # Boomex - Android Music Player App 
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-blue.svg)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.3.0-blue.svg)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-1.8.2-brightgreen.svg)](https://developer.android.com/jetpack/compose)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -8,7 +8,7 @@ Boomex is modern offline android music player application built with compose, fe
 
 ## Download
 
-- Download on [FDroid](https://f-droid.org/packages/com.example.boomex/)
+- Download on [GitHub](https://github.com/dennis-a-o/Boomex/releases)
 
 ## ✨ Features
 
@@ -24,11 +24,22 @@ Boomex is modern offline android music player application built with compose, fe
 
 ## 📸 Screens
 
-| Songs                                | NowPlaying                              | Now playing queue                               |
-|--------------------------------------|-----------------------------------------|-------------------------------------------------|
-| ![Home](screenshots/songs.png)       | ![Movies](screenshots/nowplaying.png)   | ![People](screenshots/queue.png)                |
-| Equalizer                            | Favorites                               | Playback effects                                |
-| ![Search](screenshots/equalizer.png) | ![Favorites](screenshots/favorites.png) | ![MovieDetail](screenshots/playbackeffects.png) |
+| Songs                                   | NowPlaying                                | Now playing queue                                    |
+|-----------------------------------------|-------------------------------------------|------------------------------------------------------|
+| ![Songs](screenshots/songs.png)         | ![NowPlaying](screenshots/nowplaying.png) | ![Now playing queue](screenshots/queue.png)          |
+| Equalizer                               | Favorites                                 | Playback effects                                     |
+| ![Equalizer](screenshots/equalizer.png) | ![Favorites](screenshots/favorites.png)   | ![Playback Effects](screenshots/playbackeffects.png) |
+
+## 💻 Tech Stack
+
+- **Language:** Kotlin 2.+
+- **UI & Design:** Jetpack Compose & Material3
+- **Architecture:** MVVM, MVI, Clean Architecture and Repository pattern
+- **Audio Engine:** Media3 Exoplayer
+- **Persistence:** RoomDB and DataStore
+- **Dependency Injection:** Dagger Hilt
+- **Async:** Coroutines & Flows
+- **Image Loading:** Coil
 
 ## 🤝 Contributing
 
@@ -38,6 +49,8 @@ Boomex is modern offline android music player application built with compose, fe
 - Make your changes and commit (git commit -m "Add your feature").
 - Push to the branch (git push origin feature/your-feature).
 - Open a pull request with a detailed description of your changes.
+
+**⭐ If you like Boomex, please give it a star! ⭐**
 
 ## 📜 License
 
