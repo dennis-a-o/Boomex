@@ -2,9 +2,11 @@ package com.example.boomex.app
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -17,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -61,8 +62,11 @@ class MainActivity : ComponentActivity() {
 			}
 		}
 
-		enableEdgeToEdge()
-		WindowCompat.enableEdgeToEdge(window)
+		enableEdgeToEdge(
+			navigationBarStyle = SystemBarStyle.light(
+				Color.TRANSPARENT, Color.TRANSPARENT
+			)
+		)
 
 		playerRepository.startPlayer()
 
